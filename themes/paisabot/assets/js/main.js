@@ -93,6 +93,9 @@
       toggleDrop();
     });
 
+    /* Show the reader's initials in the header as soon as the page loads */
+    loaded = true; loadProfileState();
+
     document.addEventListener('click', function (e) {
       if (!wrap.contains(e.target)) closeDrop();
     });
@@ -145,8 +148,26 @@
     var userEl   = document.getElementById('pd-user');
     var guestEl  = document.getElementById('pd-guest');
 
-    fetch('https://auth.paisabot.com/me', { credentials: 'include' })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    /* The session cookie lives 1 hour; the refresh cookie 60 days. On a 401,
+       rotate silently via POST /refresh, then ask again — otherwise a signed-in
+       reader looks signed out after an hour. Guests are shown the sign-in panel. */
+    function getMe() {
+      return fetch('https://auth.paisabot.com/me', { credentials: 'include' }).then(function (r) {
+        if (r.ok) return r.json();
+        if (r.status !== 401) return Promise.reject(r.status);
+        return fetch('https://auth.paisabot.com/refresh', { method: 'POST', credentials: 'include' })
+          .then(function (rr) {
+            if (!rr.ok) return Promise.reject(401);
+            return fetch('https://auth.paisabot.com/me', { credentials: 'include' })
+              .then(function (r2) { return r2.ok ? r2.json() : Promise.reject(r2.status); });
+          });
+      }).then(function (me) {
+        if (!me || me.role === 'guest') return Promise.reject('guest');
+        return me;
+      });
+    }
+
+    getMe()
       .then(function (me) {
         /* ── Populate signed-in panel (mask PII before display) ── */
         var rawName  = me.name     || me.display_name || '';
