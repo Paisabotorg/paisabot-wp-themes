@@ -228,6 +228,32 @@ add_action('widgets_init', 'aivartha_widgets');
 /* ════════════════════════════════════════════════════════════════════════
    ICON SPRITE HELPER (unchanged from v2)
    ════════════════════════════════════════════════════════════════════════ */
+/* ── Editions: the 10 language sites, one list used by the switcher ─── */
+function pb_editions(): array {
+    return [
+        'en' => ['home' => 'https://www.paisabot.com', 'native' => 'English',   'english' => 'English'],
+        'hi' => ['home' => 'https://hi.paisabot.com',  'native' => 'हिन्दी',      'english' => 'Hindi'],
+        'ml' => ['home' => 'https://ml.paisabot.com',  'native' => 'മലയാളം',    'english' => 'Malayalam'],
+        'te' => ['home' => 'https://tel.paisabot.com', 'native' => 'తెలుగు',     'english' => 'Telugu'],
+        'ta' => ['home' => 'https://ta.paisabot.com',  'native' => 'தமிழ்',      'english' => 'Tamil'],
+        'mr' => ['home' => 'https://mr.paisabot.com',  'native' => 'मराठी',      'english' => 'Marathi'],
+        'gu' => ['home' => 'https://gu.paisabot.com',  'native' => 'ગુજરાતી',    'english' => 'Gujarati'],
+        'kn' => ['home' => 'https://kn.paisabot.com',  'native' => 'ಕನ್ನಡ',      'english' => 'Kannada'],
+        'bn' => ['home' => 'https://bn.paisabot.com',  'native' => 'বাংলা',      'english' => 'Bengali'],
+        'or' => ['home' => 'https://or.paisabot.com',  'native' => 'ଓଡ଼ିଆ',      'english' => 'Odia'],
+    ];
+}
+
+/* Which edition this site is, from its own host (works whatever the locale setting) */
+function pb_current_edition(): string {
+    $host = parse_url(home_url('/'), PHP_URL_HOST) ?: '';
+    foreach (pb_editions() as $code => $e) {
+        if (parse_url($e['home'], PHP_URL_HOST) === $host) return $code;
+    }
+    if ($host === 'paisabot.com') return 'en';
+    return 'en';
+}
+
 function aiv_icon(string $id, string $cls = ''): string {
     $a    = $cls ? " class=\"{$cls}\"" : '';
     $href = str_starts_with($id, 'i-') ? "#{$id}" : "#i-{$id}";
