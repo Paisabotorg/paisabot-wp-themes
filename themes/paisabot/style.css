@@ -4139,3 +4139,8 @@ body.category-markets .site-body {
   .lang-btn .lang-btn-label { max-width: 64px; overflow: hidden; text-overflow: ellipsis; }
   .lang-menu { position: fixed; left: 12px; right: 12px; top: 64px; min-width: 0; }
 }
+
+@media (min-width: 769px) and (max-width: 1279px) {
+  .lang-btn { padding: 0 9px; }
+  .lang-btn .lang-btn-label { display: none; }   /* globe + caret only where the nav is tight */
+}
