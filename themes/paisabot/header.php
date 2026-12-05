@@ -25,20 +25,15 @@
         <?php echo wp_date('l, d M Y'); ?>
       </span>
       <span class="topbar-edition">
-        <?php echo esc_html(ucfirst(get_option('aivartha_script','Economic'))); ?> Edition
+        <?php $pb_ed = pb_editions()[pb_current_edition()]; echo esc_html($pb_ed['english']); ?> Edition
       </span>
     </div>
     <div class="topbar-right">
-      <div class="topbar-langs">
-        <?php
-        $current = get_option('aivartha_script', 'latin');
-        $langs   = ['latin'=>'EN','malayalam'=>'ML','hindi'=>'HI','telugu'=>'TE'];
-        foreach ($langs as $k => $label):
-        ?>
-          <a class="lang-pill <?php echo $k === $current ? 'active' : ''; ?>"
-             href="<?php echo esc_url(add_query_arg('aiv_lang', $k)); ?>"><?php echo $label; ?></a>
+      <nav class="topbar-langs" aria-label="Editions">
+        <?php foreach (pb_editions() as $pb_code => $pb_e): ?>
+          <a class="lang-pill<?php echo $pb_code === pb_current_edition() ? ' active' : ''; ?>" href="<?php echo esc_url($pb_e['home'] . '/'); ?>" lang="<?php echo esc_attr($pb_code); ?>" title="<?php echo esc_attr($pb_e['english']); ?>"><?php echo esc_html($pb_e['native']); ?></a>
         <?php endforeach; ?>
-      </div>
+      </nav>
       <div class="topbar-social">
         <a href="#" aria-label="Facebook"><?php echo aiv_icon('i-fb'); ?></a>
         <a href="#" aria-label="Twitter"><?php echo aiv_icon('i-tw'); ?></a>
@@ -59,7 +54,6 @@
       <?php foreach (array_merge(aiv_market_items(), aiv_market_items()) as $m): ?>
       <div class="ticker-item">
         <span class="t-name"><?php echo esc_html($m['n']); ?></span>
-        <span class="t-price"><?php echo esc_html($m['p']); ?></span>
         <span class="<?php echo $m['up'] ? 't-up' : 't-dn'; ?>">
           <?php echo aiv_icon($m['up'] ? 'i-trend-up' : 'i-trend-dn'); ?>
           <?php echo esc_html($m['c']); ?>
@@ -88,35 +82,31 @@
         </span>
       </a>
 
-      <!-- Primary nav — desktop only -->
+      <!-- Primary nav — desktop only.
+           Hardcoded editorial order, identical on every site (and matching
+           markets/analyse). WP-assigned menus are deliberately ignored: the
+           per-site menus had drifted to an alphabetical list without Stocks. -->
       <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
-        <?php wp_nav_menu([
-          'theme_location' => 'primary',
-          'menu_class'     => 'nav-list',
-          'container'      => false,
-          'fallback_cb'    => function() {
-            $defaults = [
-              'home'           => ['label'=>'Home',           'url'=>home_url('/')],
-              'markets'        => ['label'=>'Markets',        'url'=>'https://markets.paisabot.com', 'external'=>true],
-              'stocks'         => ['label'=>'Stocks',         'url'=>'https://analyse.paisabot.com', 'external'=>true],
-              'policy'         => ['label'=>'Policy',         'url'=>aiv_cat_url('policy')],
-              'banking'        => ['label'=>'Banking',        'url'=>aiv_cat_url('banking')],
-              'economy'        => ['label'=>'Economy',        'url'=>aiv_cat_url('economy')],
-              'global'         => ['label'=>'Global',         'url'=>aiv_cat_url('global')],
-              'foreign-policy' => ['label'=>'Foreign Policy', 'url'=>aiv_cat_url('foreign-policy')],
-              'technology'     => ['label'=>'Technology',     'url'=>aiv_cat_url('technology')],
-              'opinion'        => ['label'=>'Opinion',        'url'=>aiv_cat_url('opinion')],
-            ];
-            echo '<ul class="nav-list">';
-            foreach ($defaults as $slug => $item) {
-              $url      = $item['url'] ?: home_url('/category/' . $slug);
-              $active   = (is_home() && $slug === 'home') || (is_category($slug));
-              $ext_attr = !empty($item['external']) ? ' target="_blank" rel="noopener noreferrer"' : '';
-              echo '<li><a href="' . esc_url($url) . '"' . ($active ? ' class="is-active"' : '') . $ext_attr . '>' . esc_html($item['label']) . '</a></li>';
-            }
-            echo '</ul>';
-          },
-        ]); ?>
+        <?php
+          $aiv_nav = [
+            'home'           => ['label'=>'Home',           'url'=>home_url('/')],
+            'indian-markets' => ['label'=>'Indian Markets', 'url'=>'https://markets.paisabot.com/?view=indian', 'external'=>true],
+            'global-markets' => ['label'=>'Global Markets', 'url'=>'https://markets.paisabot.com/?view=global', 'external'=>true],
+            'stocks'         => ['label'=>'Stocks',         'url'=>'https://analyse.paisabot.com', 'external'=>true],
+            'news'           => ['label'=>'News',           'url'=>home_url('/?pb_view=news')],
+            'technology'     => ['label'=>'Technology',     'url'=>aiv_cat_url('technology')],
+            'opinion'        => ['label'=>'Opinion',        'url'=>aiv_cat_url('opinion')],
+            'history'        => ['label'=>'History',        'url'=>aiv_cat_url('history')],
+          ];
+          echo '<ul class="nav-list">';
+          foreach ($aiv_nav as $slug => $item) {
+            $url      = $item['url'] ?: home_url('/category/' . $slug);
+            $active   = (is_home() && $slug === 'home') || (is_category($slug));
+            $ext_attr = !empty($item['external']) ? ' target="_blank" rel="noopener noreferrer"' : '';
+            echo '<li><a href="' . esc_url($url) . '"' . ($active ? ' class="is-active"' : '') . $ext_attr . '>' . esc_html($item['label']) . '</a></li>';
+          }
+          echo '</ul>';
+        ?>
       </nav>
 
       <!-- Right actions: Subscribe · Search · Profile -->
@@ -124,6 +114,8 @@
         <a class="btn-subscribe" href="<?php echo esc_url(home_url('/subscribe')); ?>">
           <?php echo aiv_icon('i-star'); ?> <span class="btn-subscribe-label">Subscribe</span>
         </a>
+
+        <?php get_template_part('template-parts/lang-switcher', null, ['variant' => 'header']); ?>
 
         <button class="icon-btn" id="search-btn" aria-label="Search" aria-expanded="false">
           <?php echo aiv_icon('search'); ?>
@@ -179,7 +171,7 @@
             <!-- Logged-out state -->
             <div class="pd-guest" id="pd-guest" hidden>
               <p class="pd-guest-msg">Sign in to access your watchlist, newsletters, and premium articles.</p>
-              <a href="https://auth.paisabot.com/auth/google" class="pd-signin-btn">
+              <a href="https://auth.paisabot.com/login?return=<?php echo rawurlencode(home_url(add_query_arg([]))); ?>" class="pd-signin-btn">
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                 Continue with Google
               </a>
@@ -206,17 +198,16 @@
   <nav class="mnd-nav">
     <ul class="mnd-list">
       <li><a href="<?php echo esc_url(home_url('/')); ?>"><?php echo aiv_icon('i-home'); ?> Home</a></li>
-      <li><a href="https://markets.paisabot.com" target="_blank" rel="noopener noreferrer"><?php echo aiv_icon('i-trend-up'); ?> Markets</a></li>
+      <li><a href="https://markets.paisabot.com/?view=indian" target="_blank" rel="noopener noreferrer"><?php echo aiv_icon('i-trend-up'); ?> Indian Markets</a></li>
+      <li><a href="https://markets.paisabot.com/?view=global" target="_blank" rel="noopener noreferrer"><?php echo aiv_icon('i-trend-up'); ?> Global Markets</a></li>
       <li><a href="https://analyse.paisabot.com" target="_blank" rel="noopener noreferrer"><?php echo aiv_icon('i-trend-up'); ?> Stocks</a></li>
-      <li><a href="<?php echo esc_url(aiv_cat_url('policy')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Policy</a></li>
-      <li><a href="<?php echo esc_url(aiv_cat_url('banking')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Banking</a></li>
-      <li><a href="<?php echo esc_url(aiv_cat_url('economy')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Economy</a></li>
-      <li><a href="<?php echo esc_url(aiv_cat_url('global')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Global</a></li>
-      <li><a href="<?php echo esc_url(aiv_cat_url('foreign-policy')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Foreign Policy</a></li>
+      <li><a href="<?php echo esc_url(home_url('/?pb_view=news')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> News</a></li>
       <li><a href="<?php echo esc_url(aiv_cat_url('technology')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Technology</a></li>
       <li><a href="<?php echo esc_url(aiv_cat_url('opinion')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Opinion</a></li>
+      <li><a href="<?php echo esc_url(aiv_cat_url('history')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> History</a></li>
     </ul>
   </nav>
+  <?php get_template_part('template-parts/lang-switcher', null, ['variant' => 'drawer']); ?>
   <div class="mnd-footer">
     <a class="btn-subscribe" href="<?php echo esc_url(home_url('/subscribe')); ?>">
       <?php echo aiv_icon('i-star'); ?> Subscribe
