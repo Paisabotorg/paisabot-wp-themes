@@ -26,6 +26,98 @@ add_action('init', function () {
     remove_post_type_support('page', 'comments');
     remove_post_type_support('page', 'trackbacks');
 });
+// ── One-time menu bootstrap ──────────────────────────────────────────────────
+// NOTE: the visible primary nav is defined in header.php ($aiv_nav) — this WP
+// menu is not used by the theme. Kept inert (v3 already set on all sites).
+add_action('init', function () {
+    if (get_option('pb_menus_initialized_v3')) return;
+
+    $menu_name = 'Primary Navigation';
+    $existing  = wp_get_nav_menu_object($menu_name);
+    if ($existing) {
+        wp_delete_nav_menu($existing->term_id);
+    }
+    $menu_id = wp_create_nav_menu($menu_name);
+    if (is_wp_error($menu_id)) {
+        return;
+    }
+
+    // Home — custom link so it always points to this site's own homepage
+    wp_update_nav_menu_item($menu_id, 0, [
+        'menu-item-type'   => 'custom',
+        'menu-item-url'    => home_url('/'),
+        'menu-item-title'  => 'Home',
+        'menu-item-status' => 'publish',
+        'menu-item-position' => 1,
+    ]);
+
+    $nav_items = [
+        'banking'        => 'Banking',
+        'economy'        => 'Economy',
+        'foreign-policy' => 'Foreign Policy',
+        'global'         => 'Global',
+        'markets'        => 'Markets',
+        'opinion'        => 'Opinion',
+        'policy'         => 'Policy',
+        'technology'     => 'Technology',
+    ];
+
+    $order = 2;
+    foreach ($nav_items as $slug => $label) {
+        $cat = get_category_by_slug($slug);
+        if (!$cat) {
+            // wp_create_category() lives in wp-admin and is undefined on the
+            // frontend (fatal during `init`). wp_insert_term() is core and safe.
+            $term = wp_insert_term($label, 'category', ['slug' => $slug]);
+            if (!is_wp_error($term) && !empty($term['term_id'])) {
+                $cat = get_category($term['term_id']);
+            }
+        }
+        if ($cat && !is_wp_error($cat)) {
+            wp_update_nav_menu_item($menu_id, 0, [
+                'menu-item-type'      => 'taxonomy',
+                'menu-item-object'    => 'category',
+                'menu-item-object-id' => $cat->term_id,
+                'menu-item-position'  => $order++,
+                'menu-item-status'    => 'publish',
+                'menu-item-title'     => $label,
+            ]);
+        }
+    }
+
+    $locations            = get_theme_mod('nav_menu_locations', []);
+    $locations['primary'] = $menu_id;
+    set_theme_mod('nav_menu_locations', $locations);
+
+    update_option('show_on_front', 'posts');
+    update_option('pb_menus_initialized_v3', true);
+}, 20);
+
+// ── Bridge: rewrite stale auth URLs in cached header.php output ──────────────
+// header.php is stuck behind PHP OPcache on some sites (FTP upload doesn't
+// invalidate compiled bytecode). The real fix is in header.php; this is a
+// bridge until OPcache naturally recompiles it. Safe to remove once confirmed
+// every site serves the corrected /login and /logout links directly.
+add_action('template_redirect', function () {
+    ob_start(function ($html) {
+        return str_replace(
+            ['auth.paisabot.com/auth/google', 'auth.paisabot.com/auth/logout'],
+            ['auth.paisabot.com/login',        'auth.paisabot.com/logout'],
+            $html
+        );
+    });
+}, 1);
+
+// ── One-time cleanup: trash the /subscribe/ page if it exists ────────────────
+add_action('init', function () {
+    if (get_option('pb_subscribe_page_removed')) return;
+    $page = get_page_by_path('subscribe');
+    if ($page) {
+        wp_trash_post($page->ID);
+    }
+    update_option('pb_subscribe_page_removed', true);
+}, 25);
+
 // Remove default widgets that pollute sidebar-1
 add_action('widgets_init', function () {
     unregister_widget('WP_Widget_Recent_Comments');

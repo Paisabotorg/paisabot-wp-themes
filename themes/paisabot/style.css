@@ -3,7 +3,7 @@ Theme Name: PaisaBot
 Theme URI: https://paisabot.com
 Author: PaisaBot Editorial
 Description: PaisaBot v4.1.0 — broadsheet editorial theme for paisabot.com. Tagline "Economic Intelligence". Paisa-coin logo lockup, full-bleed sponsor leaderboards above Briefing and around Voices, mobile-first responsive across 480/768/1024/1280 breakpoints, refined ad-zone widget areas. Serves English (latin) and Indic editions.
-Version: 4.1.3
+Version: 4.3.0
 Requires at least: 6.0
 Requires PHP: 8.0
 License: GNU General Public License v2 or later
@@ -4095,4 +4095,52 @@ body.category-markets .site-body {
   .e404-title { font-size: 22px; }
   .page-art-title { font-size: 24px; }
   .page-art-body { font-size: 15px; }
+}
+
+/* ── Language switcher (v4.3.0) — visible in the header on every edition ── */
+.topbar-langs { flex-wrap: wrap; }
+.topbar-langs .lang-pill { font-size: 11.5px; letter-spacing: 0; }
+.lang-switch { position: relative; }
+.lang-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 12px; border-radius: 6px;
+  border: 1.5px solid var(--navy); background: #fff; color: var(--navy);
+  font: 600 13px/1 var(--font-ui, system-ui, sans-serif); cursor: pointer; white-space: nowrap;
+}
+.lang-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+.lang-btn .lang-caret { width: 10px; height: 10px; opacity: .7; }
+.lang-btn:hover, .lang-btn[aria-expanded="true"] { background: var(--navy); color: #fff; }
+.lang-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 1000;
+  min-width: 220px; margin: 0; padding: 6px; list-style: none;
+  background: #fff; border: 1px solid rgba(15,30,51,.12); border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15,30,51,.18);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+}
+.lang-menu[hidden] { display: none; }
+.lang-menu a {
+  display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 6px;
+  color: var(--navy); text-decoration: none;
+}
+.lang-menu a:hover, .lang-menu a:focus-visible { background: rgba(196,130,10,.10); outline: none; }
+.lang-menu a.is-current { background: var(--navy); color: #fff; }
+.lang-native { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.lang-en { font-size: 11px; opacity: .65; letter-spacing: .02em; }
+.lang-drawer { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,.08); }
+.lang-drawer-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; opacity: .75; margin-bottom: 10px; }
+.lang-drawer-title svg { width: 16px; height: 16px; }
+.lang-drawer-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lang-drawer-list a { display: block; padding: 9px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.14);
+  color: inherit; text-decoration: none; font-size: 15px; text-align: center; }
+.lang-drawer-list a.is-current { background: var(--amber); border-color: var(--amber); color: #fff; }
+@media (max-width: 768px) {
+  .lang-btn { height: 34px; padding: 0 8px; }
+  .lang-btn .lang-btn-label { max-width: 64px; overflow: hidden; text-overflow: ellipsis; }
+  .lang-menu { position: fixed; left: 12px; right: 12px; top: 64px; min-width: 0; }
+}
+
+@media (min-width: 769px) and (max-width: 1279px) {
+  .lang-btn { padding: 0 9px; }
+  .lang-btn .lang-btn-label { display: none; }   /* globe + caret only where the nav is tight */
 }
