@@ -25,20 +25,15 @@
         <?php echo wp_date('l, d M Y'); ?>
       </span>
       <span class="topbar-edition">
-        <?php echo esc_html(ucfirst(get_option('aivartha_script','Economic'))); ?> Edition
+        <?php $pb_ed = pb_editions()[pb_current_edition()]; echo esc_html($pb_ed['english']); ?> Edition
       </span>
     </div>
     <div class="topbar-right">
-      <div class="topbar-langs">
-        <?php
-        $current = get_option('aivartha_script', 'latin');
-        $langs   = ['latin'=>'EN','malayalam'=>'ML','hindi'=>'HI','telugu'=>'TE'];
-        foreach ($langs as $k => $label):
-        ?>
-          <a class="lang-pill <?php echo $k === $current ? 'active' : ''; ?>"
-             href="<?php echo esc_url(add_query_arg('aiv_lang', $k)); ?>"><?php echo $label; ?></a>
+      <nav class="topbar-langs" aria-label="Editions">
+        <?php foreach (pb_editions() as $pb_code => $pb_e): ?>
+          <a class="lang-pill<?php echo $pb_code === pb_current_edition() ? ' active' : ''; ?>" href="<?php echo esc_url($pb_e['home'] . '/'); ?>" lang="<?php echo esc_attr($pb_code); ?>" title="<?php echo esc_attr($pb_e['english']); ?>"><?php echo esc_html($pb_e['native']); ?></a>
         <?php endforeach; ?>
-      </div>
+      </nav>
       <div class="topbar-social">
         <a href="#" aria-label="Facebook"><?php echo aiv_icon('i-fb'); ?></a>
         <a href="#" aria-label="Twitter"><?php echo aiv_icon('i-tw'); ?></a>
@@ -119,6 +114,8 @@
         <a class="btn-subscribe" href="<?php echo esc_url(home_url('/subscribe')); ?>">
           <?php echo aiv_icon('i-star'); ?> <span class="btn-subscribe-label">Subscribe</span>
         </a>
+
+        <?php get_template_part('template-parts/lang-switcher', null, ['variant' => 'header']); ?>
 
         <button class="icon-btn" id="search-btn" aria-label="Search" aria-expanded="false">
           <?php echo aiv_icon('search'); ?>
@@ -210,6 +207,7 @@
       <li><a href="<?php echo esc_url(aiv_cat_url('history')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> History</a></li>
     </ul>
   </nav>
+  <?php get_template_part('template-parts/lang-switcher', null, ['variant' => 'drawer']); ?>
   <div class="mnd-footer">
     <a class="btn-subscribe" href="<?php echo esc_url(home_url('/subscribe')); ?>">
       <?php echo aiv_icon('i-star'); ?> Subscribe
