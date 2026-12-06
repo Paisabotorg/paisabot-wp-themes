@@ -163,12 +163,18 @@ function aivartha_font_url(): string {
 }
 
 function aivartha_enqueue() {
-    $ver = wp_get_theme()->get('Version');
+    // Cache-buster: the theme version, plus the file's change time so a
+    // re-deploy of the same version still reaches browsers (assets are cached
+    // for 7 days).
+    $base = wp_get_theme()->get('Version') ?: '0';
+    $dir  = get_template_directory();
+    $ver_css = $base . '.' . @filemtime($dir . '/style.css');
+    $ver_js  = $base . '.' . @filemtime($dir . '/assets/js/main.js');
     wp_enqueue_style('paisabot-fonts', aivartha_font_url(), [], null);
     // style.css no longer waits on the external font CSS → first paint isn't
     // gated on a Google Fonts round-trip (the LCP/FCP bottleneck).
-    wp_enqueue_style('paisabot-style', get_stylesheet_uri(), [], $ver);
-    wp_enqueue_script('paisabot-js', get_template_directory_uri() . '/assets/js/main.js', [], $ver, true);
+    wp_enqueue_style('paisabot-style', get_stylesheet_uri(), [], $ver_css);
+    wp_enqueue_script('paisabot-js', get_template_directory_uri() . '/assets/js/main.js', [], $ver_js, true);
     if (is_singular()) wp_enqueue_script('comment-reply');
 }
 add_action('wp_enqueue_scripts', 'aivartha_enqueue');

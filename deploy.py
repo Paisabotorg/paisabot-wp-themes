@@ -131,7 +131,17 @@ def _minify(local_path, data):
     try:
         if local_path.endswith(".css"):
             import rcssmin
-            return rcssmin.cssmin(data)
+            out = rcssmin.cssmin(data)
+            # WordPress reads the theme's name and Version from style.css's
+            # leading comment. Minifying it away made WP fall back to its own
+            # version for ?ver=, so browsers kept week-old main.js/style.css
+            # after every deploy (6 Dec 2026). Keep that header.
+            if os.path.basename(local_path) == "style.css":
+                text = data.decode("utf-8") if isinstance(data, bytes) else data
+                if text.lstrip().startswith("/*"):
+                    header = text[: text.index("*/") + 2] + "\n"
+                    out = (header.encode("utf-8") if isinstance(out, bytes) else header) + out
+            return out
         if local_path.endswith(".js") and not local_path.endswith(".min.js"):
             import rjsmin
             return rjsmin.jsmin(data)
