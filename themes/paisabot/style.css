@@ -4149,4 +4149,7 @@ body.category-markets .site-body {
 @media (min-width: 769px) and (max-width: 1199px) {
   .btn-subscribe .btn-subscribe-label { display: none; }
   .btn-subscribe { padding-left: 10px; padding-right: 10px; }
+  .logo-sub { display: none; }
+  .header-inner { gap: 10px; }
+  .nav-list a { padding-left: 5px; padding-right: 5px; font-size: 12px; letter-spacing: 0; }
 }
