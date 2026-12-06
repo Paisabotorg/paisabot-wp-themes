@@ -66,6 +66,7 @@ $cell_color = function ($pct) {
   </div>
 
   <!-- ▸ STOCK PANELS WITH ANALYSE BUTTONS -->
+  <?php if ($stocks): ?>
   <div class="pulse-stocks">
     <div class="pulse-stocks-hd">
       <h3>Top Stocks</h3>
@@ -95,4 +96,5 @@ $cell_color = function ($pct) {
       <?php endforeach; ?>
     </div>
   </div>
+  <?php endif; ?>
 </section>
