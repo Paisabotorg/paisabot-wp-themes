@@ -404,163 +404,58 @@ function aiv_global_posts(int $n = 4): array {
 }
 
 /* ════════════════════════════════════════════════════════════════════════
-   MARKET-DATA HELPERS — return static defaults, filterable
-   To wire to a live feed, hook into these filters from a child theme
-   or a small companion plugin.
+   MARKET-DATA HELPERS — empty by default, filled from api.paisabot.com by
+   mu-plugins/paisabot-market-movers.php. Until 4.3.5 these returned sample
+   numbers from 2024 (NIFTY 22,450, USD/INR 83.45, invented headlines and
+   "By the Numbers" facts); with the API down they showed as if live. Now an
+   outage leaves a block empty and the templates hide it.
    ════════════════════════════════════════════════════════════════════════ */
 
-/** Top-bar ticker */
+/** Top-bar ticker: [['n'=>name,'p'=>price,'c'=>'+1.2%','up'=>bool], ...] */
 function aiv_market_items(): array {
-    return apply_filters('aiv_market_items', [
-        ['n'=>'NIFTY 50',   'p'=>'22,450.20', 'c'=>'+1.20%',  'up'=>true],
-        ['n'=>'SENSEX',     'p'=>'73,888.45', 'c'=>'+0.95%',  'up'=>true],
-        ['n'=>'BANK NIFTY', 'p'=>'48,120.10', 'c'=>'-0.31%',  'up'=>false],
-        ['n'=>'USD/INR',    'p'=>'₹83.45',    'c'=>'-0.12%',  'up'=>false],
-        ['n'=>'GOLD',       'p'=>'₹71,450',   'c'=>'+0.50%',  'up'=>true],
-        ['n'=>'BRENT',      'p'=>'$85.60',    'c'=>'+1.10%',  'up'=>true],
-        ['n'=>'IT INDEX',   'p'=>'38,240.00', 'c'=>'+2.30%',  'up'=>true],
-        ['n'=>'MIDCAP 100', 'p'=>'41,200.55', 'c'=>'+0.80%',  'up'=>true],
-    ]);
+    return apply_filters('aiv_market_items', []);
 }
 
-/** Dateline headline indices */
+/** Dateline: edition line + live NIFTY/SENSEX/USD-INR (empty strings hide them) */
 function aiv_dateline_data(): array {
     return apply_filters('aiv_dateline', [
         'vol'      => 'Vol. IV · No. ' . wp_date('z'),
         'edition'  => __('National Edition', 'aivartha'),
-        'weather'  => __('Mumbai 32°C · Humid', 'aivartha'),
-        'sensex'   => '+0.95%',
-        'nifty'    => '+1.20%',
-        'rupee'    => '83.45',
+        'weather'  => '',
+        'sensex'   => '',
+        'nifty'    => '',
+        'rupee'    => '',
     ]);
 }
 
-/** Markets Pulse — sector heatmap (1 big + 14 smalls = 18 cells) */
+/** Markets Pulse — NSE sector heatmap: [['name','pct','up','large'?,'sub'?], ...] */
 function aiv_heatmap_data(): array {
-    return apply_filters('aiv_heatmap', [
-        ['name'=>'INFOTECH',  'pct'=>'+2.31%','up'=>true, 'large'=>true, 'sub'=>'Nifty IT · 38,240'],
-        ['name'=>'BANK',      'pct'=>'+0.85%','up'=>true],
-        ['name'=>'AUTO',      'pct'=>'+1.42%','up'=>true],
-        ['name'=>'PHARMA',    'pct'=>'+0.95%','up'=>true],
-        ['name'=>'CONSUMER',  'pct'=>'-0.30%','up'=>false],
-        ['name'=>'METAL',     'pct'=>'+2.05%','up'=>true],
-        ['name'=>'REALTY',    'pct'=>'-0.62%','up'=>false],
-        ['name'=>'FMCG',      'pct'=>'+0.18%','up'=>true],
-        ['name'=>'ENERGY',    'pct'=>'+1.15%','up'=>true],
-        ['name'=>'MEDIA',     'pct'=>'-1.20%','up'=>false],
-        ['name'=>'PSU BANK',  'pct'=>'-0.45%','up'=>false],
-        ['name'=>'INFRA',     'pct'=>'+1.78%','up'=>true],
-        ['name'=>'COMMODITY', 'pct'=>'+0.92%','up'=>true],
-        ['name'=>'FIN SVC',   'pct'=>'+0.40%','up'=>true],
-        ['name'=>'POWER',     'pct'=>'+1.32%','up'=>true],
-    ]);
+    return apply_filters('aiv_heatmap', []);
 }
 
-/** Key indices in pulse-band right column */
+/** Key indices in pulse-band right column: [['name','value','chg','up'], ...] */
 function aiv_pulse_indices(): array {
-    return apply_filters('aiv_pulse_indices', [
-        ['name'=>'NIFTY 50',   'value'=>'22,450.20', 'chg'=>'+1.20%', 'up'=>true],
-        ['name'=>'BANK NIFTY', 'value'=>'48,120.10', 'chg'=>'-0.31%', 'up'=>false],
-        ['name'=>'NIFTY IT',   'value'=>'38,240.00', 'chg'=>'+2.30%', 'up'=>true],
-        ['name'=>'INDIA VIX',  'value'=>'11.84',     'chg'=>'-3.20%', 'up'=>false],
-    ]);
+    return apply_filters('aiv_pulse_indices', []);
 }
 
-/** "By the Numbers" sidebar card */
+/** "By the Numbers" sidebar card: [['figure','unit','label','accent'], ...]. No source yet. */
 function aiv_numbers_today(): array {
-    return apply_filters('aiv_numbers', [
-        ['figure'=>'₹2.10','unit'=>'lakh crore', 'label'=>__('GST collections in April — an all-time record', 'aivartha'),       'accent'=>'up'],
-        ['figure'=>'6.5%','unit'=>'',            'label'=>__('RBI repo rate · unchanged for the 11th consecutive meeting', 'aivartha'), 'accent'=>''],
-        ['figure'=>'₹38,000','unit'=>'crore',    'label'=>__('Net FII inflow in May — third straight month of buying', 'aivartha'),    'accent'=>'up'],
-        ['figure'=>'3.61%','unit'=>'',           'label'=>__('CPI inflation in April · lowest print in 19 months', 'aivartha'),        'accent'=>'down'],
-    ]);
+    return apply_filters('aiv_numbers', []);
 }
 
-/** Index-led stories strip (5 cells) */
+/** Index-led stories strip: [['symbol','value','chg','up','cat','title','url'], ...] */
 function aiv_index_stories(): array {
-    return apply_filters('aiv_index_stories', [
-        ['symbol'=>'NIFTY 50',   'value'=>'22,450','chg'=>'+1.20%','up'=>true,  'cat'=>'Markets',     'title'=>'IT rally lifts Nifty past 22,400 for first time'],
-        ['symbol'=>'BANK NIFTY', 'value'=>'48,120','chg'=>'-0.31%','up'=>false, 'cat'=>'Banking',     'title'=>'PSU drag erases early gains in bank index'],
-        ['symbol'=>'USD/INR',    'value'=>'83.45', 'chg'=>'-0.12%','up'=>false, 'cat'=>'Currency',    'title'=>'Rupee strengthens on RBI dollar inflows'],
-        ['symbol'=>'GOLD',       'value'=>'71,450','chg'=>'+0.50%','up'=>true,  'cat'=>'Commodities', 'title'=>'Gold tests fresh peak as ETF flows resume'],
-        ['symbol'=>'BRENT',      'value'=>'$85.6', 'chg'=>'+1.10%','up'=>true,  'cat'=>'Energy',      'title'=>'OMC stocks slip 2% as Brent crosses $87 mark'],
-    ]);
+    return apply_filters('aiv_index_stories', []);
 }
 
-/** Global region cells */
+/** Global region cells (index stat per cell, optional): [['region','flag','stat','up','pct'], ...] */
 function aiv_global_cells(): array {
-    return apply_filters('aiv_global_cells', [
-        ['region'=>'United States','flag'=>'#B22234','title'=>'Fed dot plot signals two cuts in 2026; markets had priced three','stat'=>'S&P 500','up'=>true,  'pct'=>'+0.42%'],
-        ['region'=>'China',        'flag'=>'#DE2910','title'=>'Industrial output rebounds 6.7% YoY, lifting iron-ore prices',   'stat'=>'Shanghai','up'=>true, 'pct'=>'+1.18%'],
-        ['region'=>'Europe',       'flag'=>'#003399','title'=>'ECB holds at 3.25%; Lagarde says June cut "discussed but not decided"','stat'=>'EuroStoxx 50','up'=>false,'pct'=>'-0.22%'],
-        ['region'=>'Japan',        'flag'=>'#BC002D','title'=>'BoJ delays QT timeline; yen weakens below 156 to dollar',        'stat'=>'Nikkei 225','up'=>true,'pct'=>'+0.65%'],
-    ]);
+    return apply_filters('aiv_global_cells', []);
 }
 
-/** Stock analysis data — stub with realistic defaults, filterable for live data */
-function aiv_get_stock_data(string $ticker): array {
-    $defaults = [
-        'RELIANCE' => ['name'=>'Reliance Industries Ltd','sector'=>'Energy · Petrochemicals','price'=>'₹2,847.50','change'=>'+34.20','change_pct'=>'+1.22%','up'=>true,'open'=>'₹2,813.00','high'=>'₹2,861.40','low'=>'₹2,798.50','prev_close'=>'₹2,813.30','volume'=>'42,18,470','turnover'=>'₹1,201 Cr','vwap'=>'₹2,831.22','mktcap'=>'₹19.2L Cr','pe'=>'28.4x','eps'=>'₹100.26','beta'=>'0.92','div_yield'=>'0.38%','face_value'=>'₹10','w52_high'=>'₹3,024.90','w52_low'=>'₹2,220.15','chg_5d'=>'+2.8%','chg_21d'=>'+6.4%'],
-        'INFY'     => ['name'=>'Infosys Ltd','sector'=>'Information Technology','price'=>'₹1,542.30','change'=>'+18.75','change_pct'=>'+1.23%','up'=>true,'open'=>'₹1,523.00','high'=>'₹1,549.90','low'=>'₹1,518.40','prev_close'=>'₹1,523.55','volume'=>'28,44,200','turnover'=>'₹438 Cr','vwap'=>'₹1,534.10','mktcap'=>'₹6.4L Cr','pe'=>'24.1x','eps'=>'₹63.98','beta'=>'0.78','div_yield'=>'2.10%','face_value'=>'₹5','w52_high'=>'₹1,903.00','w52_low'=>'₹1,358.35','chg_5d'=>'+1.4%','chg_21d'=>'+3.2%'],
-        'HDFCBANK' => ['name'=>'HDFC Bank Ltd','sector'=>'Banking · Financial Services','price'=>'₹1,712.45','change'=>'+22.10','change_pct'=>'+1.31%','up'=>true,'open'=>'₹1,690.00','high'=>'₹1,718.80','low'=>'₹1,685.20','prev_close'=>'₹1,690.35','volume'=>'61,02,340','turnover'=>'₹1,044 Cr','vwap'=>'₹1,701.88','mktcap'=>'₹12.8L Cr','pe'=>'18.2x','eps'=>'₹94.09','beta'=>'0.88','div_yield'=>'1.24%','face_value'=>'₹1','w52_high'=>'₹1,880.00','w52_low'=>'₹1,363.55','chg_5d'=>'+3.1%','chg_21d'=>'+7.8%'],
-    ];
-    $base = $defaults[$ticker] ?? array_merge($defaults['RELIANCE'], ['name'=>$ticker.' Ltd','sector'=>'Equity']);
-
-    return apply_filters('aiv_stock_data', array_merge($base, [
-        'resistance' => [
-            ['label'=>'R3','val'=>'₹2,920','pct'=>90,'strength'=>'strong'],
-            ['label'=>'R2','val'=>'₹2,890','pct'=>75,'strength'=>''],
-            ['label'=>'R1','val'=>'₹2,865','pct'=>60,'strength'=>''],
-        ],
-        'support' => [
-            ['label'=>'S1','val'=>'₹2,820','pct'=>55],
-            ['label'=>'S2','val'=>'₹2,795','pct'=>40],
-            ['label'=>'S3','val'=>'₹2,760','pct'=>25],
-        ],
-        'moving_averages' => [
-            ['name'=>'9 EMA',   'val'=>'₹2,831','above'=>true],
-            ['name'=>'21 EMA',  'val'=>'₹2,810','above'=>true],
-            ['name'=>'50 SMA',  'val'=>'₹2,756','above'=>true],
-            ['name'=>'200 SMA', 'val'=>'₹2,612','above'=>true],
-        ],
-        'indicators' => [
-            ['name'=>'RSI (14)',   'val'=>'62.4',  'signal'=>'NEUTRAL'],
-            ['name'=>'MACD',       'val'=>'+12.3', 'signal'=>'BUY'],
-            ['name'=>'Stoch RSI',  'val'=>'0.78',  'signal'=>'OVERBOUGHT'],
-            ['name'=>'ADX',        'val'=>'28.1',  'signal'=>'TRENDING'],
-            ['name'=>'OBV',        'val'=>'↑ Rising','signal'=>'BUY'],
-            ['name'=>'ATR (14)',   'val'=>'₹42.6', 'signal'=>'NEUTRAL'],
-        ],
-        'momentum_verdict' => 'MODERATELY BULLISH',
-        'alerts' => [
-            ['type'=>'breakout','icon'=>'🟢','title'=>'BREAKOUT','desc'=>'Above 200 SMA resistance broken today at ₹2,831'],
-            ['type'=>'pattern', 'icon'=>'🟡','title'=>'PATTERN', 'desc'=>'Bullish Engulfing detected (Daily TF) — Confirmation pending'],
-            ['type'=>'volume',  'icon'=>'🔵','title'=>'VOLUME',  'desc'=>'2.1× avg volume — High conviction breakout signal'],
-        ],
-        'verdict' => [
-            'rating'    => 'STRONG BUY',
-            'target'    => '₹3,050',
-            'upside'    => '+7.1%',
-            'stop_loss' => '₹2,780',
-            'risk'      => '-2.4%',
-            'rr_ratio'  => '1 : 2.9',
-            'note'      => $base['name'].' has broken out above its 6-month consolidation zone on strong volumes. Institutional buying is visible in OBV. Risk-reward favours longs with defined stop at ₹2,780.',
-        ],
-    ]), $ticker);
-}
-
-/** Stock list for markets page — filterable */
+/** Top stocks for the Markets Pulse grid: [['ticker','name','price','chg','up','sector'], ...] */
 function aiv_stock_list(): array {
-    return apply_filters('aiv_stock_list', [
-        ['ticker'=>'RELIANCE', 'name'=>'Reliance Industries', 'price'=>'₹2,847','chg'=>'+1.22%','up'=>true, 'sector'=>'Energy'],
-        ['ticker'=>'INFY',     'name'=>'Infosys',             'price'=>'₹1,542','chg'=>'+1.23%','up'=>true, 'sector'=>'IT'],
-        ['ticker'=>'HDFCBANK', 'name'=>'HDFC Bank',           'price'=>'₹1,712','chg'=>'+1.31%','up'=>true, 'sector'=>'Banking'],
-        ['ticker'=>'TCS',      'name'=>'TCS',                  'price'=>'₹3,890','chg'=>'-0.42%','up'=>false,'sector'=>'IT'],
-        ['ticker'=>'ICICIBANK','name'=>'ICICI Bank',           'price'=>'₹1,128','chg'=>'+0.88%','up'=>true, 'sector'=>'Banking'],
-        ['ticker'=>'AXISBANK', 'name'=>'Axis Bank',            'price'=>'₹1,204','chg'=>'-0.21%','up'=>false,'sector'=>'Banking'],
-        ['ticker'=>'WIPRO',    'name'=>'Wipro',                'price'=>'₹512', 'chg'=>'+0.65%','up'=>true, 'sector'=>'IT'],
-        ['ticker'=>'BHARTIARTL','name'=>'Bharti Airtel',      'price'=>'₹1,688','chg'=>'+2.10%','up'=>true, 'sector'=>'Telecom'],
-    ]);
+    return apply_filters('aiv_stock_list', []);
 }
 
 /** Breaking news bar */
