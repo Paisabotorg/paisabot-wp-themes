@@ -3,7 +3,7 @@ Theme Name: PaisaBot
 Theme URI: https://paisabot.com
 Author: PaisaBot Editorial
 Description: PaisaBot v4.1.0 — broadsheet editorial theme for paisabot.com. Tagline "Economic Intelligence". Paisa-coin logo lockup, full-bleed sponsor leaderboards above Briefing and around Voices, mobile-first responsive across 480/768/1024/1280 breakpoints, refined ad-zone widget areas. Serves English (latin) and Indic editions.
-Version: 4.3.1
+Version: 4.3.2
 Requires at least: 6.0
 Requires PHP: 8.0
 License: GNU General Public License v2 or later
@@ -4143,4 +4143,13 @@ body.category-markets .site-body {
 @media (min-width: 769px) and (max-width: 1279px) {
   .lang-btn { padding: 0 9px; }
   .lang-btn .lang-btn-label { display: none; }   /* globe + caret only where the nav is tight */
+}
+
+/* 4.3.2 — tablet widths: the nav lost "Home"/"History" to the header actions */
+@media (min-width: 769px) and (max-width: 1199px) {
+  .btn-subscribe .btn-subscribe-label { display: none; }
+  .btn-subscribe { padding-left: 10px; padding-right: 10px; }
+  .logo-sub { display: none; }
+  .header-inner { gap: 10px; }
+  .nav-list a { padding-left: 5px; padding-right: 5px; font-size: 12px; letter-spacing: 0; }
 }

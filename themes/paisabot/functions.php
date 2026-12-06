@@ -263,7 +263,10 @@ function aiv_icon(string $id, string $cls = ''): string {
 /* Slug-safe category URL — works on all language sites (slug is always English) */
 function aiv_cat_url(string $slug): string {
     $cat = get_category_by_slug($slug);
-    return $cat ? get_category_link($cat->term_id) : home_url('/category/' . $slug);
+    if ($cat) return get_category_link($cat->term_id);
+    // This edition has no such section yet (History only exists in English):
+    // link to the English edition's section rather than a 404.
+    return 'https://www.paisabot.com/category/' . rawurlencode($slug) . '/';
 }
 
 /* Category badge — anchor (don't nest inside other <a>) */
