@@ -28,7 +28,10 @@ LOCAL_MU_DIR    = Path(__file__).parent / "mu-plugins"
 SITES = {
     "qa": {
         "label":      "qa.paisabot.com",
-        "user":       "u928714162.qa.paisabot.com",
+        # the qa-only FTP user's password no longer matches FTP_PASSWORD (530 on
+        # 5 Dec 2026); deploy through the main account like ta/mr/gu/kn/bn/or
+        "user":       "u928714162",
+        "base":       "domains/qa.paisabot.com/public_html",
         "theme_dir":  LOCAL_PAISABOT,
         "remote_dir": "wp-content/themes/paisabot",
     },
