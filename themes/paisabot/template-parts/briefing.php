@@ -31,6 +31,7 @@ if (!$briefs) return;
   </div>
 
   <div class="briefing-side">
+    <?php if ($nums): ?>
     <div class="numbers-card">
       <div class="nc-hd">By the Numbers · <?php echo wp_date('j M'); ?></div>
       <div class="numbers-stack">
@@ -44,6 +45,7 @@ if (!$briefs) return;
         <?php endforeach; ?>
       </div>
     </div>
+    <?php endif; ?>
 
     <?php get_template_part('template-parts/ads/mpu'); ?>
   </div>

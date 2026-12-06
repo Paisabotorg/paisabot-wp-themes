@@ -2,24 +2,21 @@
 $cells = aiv_global_cells();
 $posts = aiv_global_posts(4);
 
-// Merge: use post permalink/title if available; else fall back to default cell data
+// One cell per real Global story. The region/flag/stat placeholders that used to be paired with
+// whatever story came first (and an invented % move) are gone: a cell shows an index move only
+// when aiv_global_cells supplies one for that cell.
 $merged = [];
-for ($i = 0; $i < 4; $i++) {
-    $c = $cells[$i] ?? null;
-    $p = $posts[$i] ?? null;
-    if ($p) {
-        $merged[] = [
-            'region' => $c['region'] ?? 'World',
-            'flag'   => $c['flag']   ?? '#777',
-            'title'  => get_the_title($p),
-            'url'    => get_permalink($p),
-            'stat'   => $c['stat']   ?? '',
-            'up'     => $c['up']     ?? true,
-            'pct'    => $c['pct']    ?? '',
-        ];
-    } elseif ($c) {
-        $merged[] = $c + ['url' => '#'];
-    }
+foreach (array_slice($posts, 0, 4) as $i => $p) {
+    $c = $cells[$i] ?? [];
+    $merged[] = [
+        'region' => $c['region'] ?? __('Global', 'aivartha'),
+        'flag'   => $c['flag']   ?? 'var(--amber-2)',
+        'title'  => get_the_title($p),
+        'url'    => get_permalink($p),
+        'stat'   => $c['stat']   ?? '',
+        'up'     => $c['up']     ?? true,
+        'pct'    => $c['pct']    ?? '',
+    ];
 }
 if (!$merged) return;
 ?>
