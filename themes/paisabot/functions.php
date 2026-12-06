@@ -623,3 +623,14 @@ add_action('admin_notices', function() {
         </ol>
     </div>';
 });
+
+
+/* After a theme deploy, empty the LiteSpeed page cache once: pages are cached
+   for 7 days, so visitors otherwise keep getting the old header (6 Dec 2026:
+   the old Sign in link stayed live on www.paisabot.com after 4.3.3). */
+add_action('init', function () {
+    $ver = wp_get_theme()->get('Version');
+    if (get_option('pb_theme_cache_ver') === $ver) return;
+    update_option('pb_theme_cache_ver', $ver, true);
+    do_action('litespeed_purge_all');
+});
