@@ -27,6 +27,12 @@ jobs:
 
       # Each site is independent: if: always() keeps one site's failure from
       # skipping the others, and the job still fails if any site fails.
+      - name: paisabot.com (apex, www)
+        if: ${{ always() }}
+        env:
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python deploy.py paisabot
+
       - name: hi.paisabot.com
         if: ${{ always() }}
         env:
@@ -85,4 +91,4 @@ jobs:
         run: python deploy.py or
 
       - name: Done
-        run: echo "✅ All 9 production sites deployed (commit ${{ github.sha }}). Apex paisabot.com deploys via Hostinger API."
+        run: echo "✅ All 10 production sites deployed (commit ${{ github.sha }})."
