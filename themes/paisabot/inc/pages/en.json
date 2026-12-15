@@ -1,0 +1,205 @@
+{
+ "about": {
+  "title": "About PaisaBot",
+  "blocks": [
+   {
+    "p": "PaisaBot publishes business, market and economy news for India in 10 languages: English, Hindi, Malayalam, Telugu, Tamil, Marathi, Gujarati, Kannada, Bengali and Odia."
+   },
+   {
+    "p": "Our stories are written with the help of AI tools. They are based on news reports and on official releases from bodies such as the RBI, SEBI, NSE and BSE. Every story names its sources."
+   },
+   {
+    "p": "Each story is first written in simple English. It is then translated into the other languages by machine translation. Names and finance terms follow a fixed glossary for each language."
+   },
+   {
+    "p": "Market figures come from exchange data. Each figure shows the time it was last updated."
+   },
+   {
+    "p": "PaisaBot does not give investment advice. Please read our Disclaimer."
+   }
+  ]
+ },
+ "editorial-policy": {
+  "title": "Editorial Policy",
+  "blocks": [
+   {
+    "h": "How we write"
+   },
+   {
+    "li": [
+     "Every story is based on named sources. The sources are listed under the story.",
+     "We do not add numbers, dates, forecasts or quotes that are not in the sources.",
+     "We do not copy other publishers. Stories are written in our own words.",
+     "Stories about live events say when they were written."
+    ]
+   },
+   {
+    "h": "Independence"
+   },
+   {
+    "p": "Advertisers have no say in our news coverage. Ads and sponsored content are clearly labelled."
+   },
+   {
+    "h": "Corrections"
+   },
+   {
+    "p": "If we make a mistake, we correct the story and note the correction at the end of the story. To report a mistake, write to us."
+   }
+  ],
+  "email": "editorial@paisabot.com"
+ },
+ "contact": {
+  "title": "Contact",
+  "blocks": [
+   {
+    "p": "For news, corrections and feedback, write to our editorial desk."
+   },
+   {
+    "email": "editorial@paisabot.com"
+   },
+   {
+    "p": "For advertising and partnerships, write to us here."
+   },
+   {
+    "email": "partnerships@paisabot.com"
+   },
+   {
+    "p": "For questions about your personal data, see our Privacy Policy."
+   }
+  ]
+ },
+ "disclaimer": {
+  "title": "Disclaimer",
+  "blocks": [
+   {
+    "p": "The content on PaisaBot is for information only. It is not investment, tax or legal advice."
+   },
+   {
+    "p": "Market prices on this site may be delayed. Each figure shows the time it was last updated. Do not use these prices to trade."
+   },
+   {
+    "p": "Investments in securities markets are subject to market risk. Please consult a SEBI-registered adviser before you make an investment decision."
+   },
+   {
+    "p": "Translated stories are made by machine translation. If a translation differs from the English story, the English story is correct."
+   }
+  ]
+ },
+ "privacy-policy": {
+  "title": "Privacy Policy",
+  "blocks": [
+   {
+    "p": "This policy explains what personal data PaisaBot collects, why we collect it, how long we keep it, and how you can use your rights. It follows the Digital Personal Data Protection Act, 2023 (DPDP Act)."
+   },
+   {
+    "h": "What we collect"
+   },
+   {
+    "li": [
+     "When you sign in with Google: your name, email address and profile picture.",
+     "Your chosen language.",
+     "For each signed-in device: the browser type, the IP address, and the time you last used it. This keeps your account safe.",
+     "If you subscribe to our newsletter: your email address and the newsletter you chose.",
+     "In your browser only: a count of the free articles you have read today. This count is not sent to us.",
+     "Our web servers keep standard logs: IP address, browser type and the pages requested."
+    ]
+   },
+   {
+    "h": "Why we collect it"
+   },
+   {
+    "li": [
+     "To sign you in and keep you signed in.",
+     "To show the site in your language.",
+     "To send you the newsletter you asked for.",
+     "To count free articles.",
+     "To protect the site from abuse and to fix errors."
+    ]
+   },
+   {
+    "p": "We use your data only with your consent, or where the law allows it. We do not sell your personal data. We do not share it with advertisers."
+   },
+   {
+    "h": "How long we keep it"
+   },
+   {
+    "li": [
+     "Account data: while your account is active. When you delete your account, we erase it at once.",
+     "Sign-in sessions: up to one year after you last used them.",
+     "Newsletter email: until you unsubscribe.",
+     "Server logs: up to 90 days."
+    ]
+   },
+   {
+    "h": "Your rights"
+   },
+   {
+    "p": "Under the DPDP Act you can ask us to show you your data, to correct it, or to erase it. You can withdraw your consent at any time. You can nominate another person to use these rights for you. You can delete your account yourself on the My Account page."
+   },
+   {
+    "h": "Contact for requests"
+   },
+   {
+    "p": "Send your request or complaint to our grievance officer. We will reply within 30 days."
+   },
+   {
+    "email": "privacy@paisabot.com"
+   },
+   {
+    "p": "If you are not satisfied with our reply, you can complain to the Data Protection Board of India."
+   }
+  ]
+ },
+ "terms": {
+  "title": "Terms of Use",
+  "blocks": [
+   {
+    "p": "By using PaisaBot you agree to these terms."
+   },
+   {
+    "li": [
+     "The content is for information only. It is not investment advice. Please read our Disclaimer.",
+     "You may read and share links to our stories. You may not copy whole stories to publish elsewhere.",
+     "A free account lets you read more stories. You must give true information when you sign in.",
+     "Do not misuse the site. Do not try to break it or collect data from it in bulk.",
+     "We may change these terms. The date of the last change is shown on this page."
+    ]
+   },
+   {
+    "p": "Questions about these terms can be sent to us by email."
+   }
+  ],
+  "email": "editorial@paisabot.com"
+ },
+ "subscribe": {
+  "title": "The Brief newsletter",
+  "blocks": [
+   {
+    "p": "The Brief is a short morning email. It brings you the main business, market and economy news of the day."
+   },
+   {
+    "p": "It is free. You can unsubscribe at any time from a link in every email."
+   },
+   {
+    "form": "newsletter"
+   }
+  ]
+ },
+ "account": {
+  "title": "My Account",
+  "blocks": [
+   {
+    "p": "Sign in to see your account, your signed-in devices and your settings."
+   },
+   {
+    "signin": true
+   }
+  ]
+ },
+ "ui": {
+  "updated": "Last updated",
+  "subscribed": "Thank you. Your email is on The Brief list.",
+  "subscribe_error": "Please enter a valid email address.",
+  "consent": "I agree to receive The Brief by email. I have read the Privacy Policy."
+ }
+}
