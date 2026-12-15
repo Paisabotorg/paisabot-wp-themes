@@ -33,7 +33,7 @@ if (!$briefs) return;
   <div class="briefing-side">
     <?php if ($nums): ?>
     <div class="numbers-card">
-      <div class="nc-hd">By the Numbers · <?php echo wp_date('j M'); ?></div>
+      <div class="nc-hd">By the Numbers</div>
       <div class="numbers-stack">
         <?php foreach ($nums as $n): ?>
         <div class="numbers-item">
@@ -41,6 +41,7 @@ if (!$briefs) return;
             <?php echo esc_html($n['figure']); ?><?php if (!empty($n['unit'])): ?><em style="font-size:.6em;margin-left:4px;font-style:italic;color:var(--amber-2)"><?php echo esc_html($n['unit']); ?></em><?php endif; ?>
           </div>
           <div class="numbers-label"><?php echo esc_html($n['label']); ?></div>
+          <?php if (!empty($n['as_of'])): ?><div class="numbers-src"><?php echo esc_html($n['source'] . ' · ' . $n['as_of']); ?></div><?php endif; ?>
         </div>
         <?php endforeach; ?>
       </div>
