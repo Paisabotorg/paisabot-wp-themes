@@ -10,6 +10,7 @@ defined('ABSPATH') || exit;
    ONE-TIME SITE SETUP — runs on first page load, marks itself done
    ════════════════════════════════════════════════════════════════════════ */
 require get_template_directory() . '/inc/seo.php';
+require get_template_directory() . '/inc/pages.php';
 
 /* One-time branding repair: the editions were titled "English"/"Hindi"/…
    which poisoned every <title> and og:site_name. Brand = PaisaBot. */

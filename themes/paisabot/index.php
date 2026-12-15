@@ -35,7 +35,7 @@ if (is_home() && !is_paged() && !$pb_news):
       'slot'     => 'ad-leaderboard-voices-top',
       'sponsor'  => 'PaisaBot Daily Brief',
       'headline' => "The day's markets — read in three minutes, every morning.",
-      'body'     => 'Sent at 7am IST. Written by the same desk that publishes paisabot.com. 128,000 readers.',
+      'body'     => 'Sent at 7am IST. Written by the same desk that publishes paisabot.com.',
       'cta'      => 'Subscribe free',
       'cta_url'  => home_url('/subscribe'),
       'kind'     => 'house',

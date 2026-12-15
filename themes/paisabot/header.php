@@ -35,9 +35,6 @@
         <?php endforeach; ?>
       </nav>
       <div class="topbar-social">
-        <a href="#" aria-label="Facebook"><?php echo aiv_icon('i-fb'); ?></a>
-        <a href="#" aria-label="Twitter"><?php echo aiv_icon('i-tw'); ?></a>
-        <a href="#" aria-label="WhatsApp"><?php echo aiv_icon('i-wa'); ?></a>
         <a href="<?php bloginfo('rss2_url'); ?>" aria-label="RSS"><?php echo aiv_icon('i-rss'); ?></a>
       </div>
     </div>
