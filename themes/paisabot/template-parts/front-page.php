@@ -18,7 +18,12 @@ $mid_cat = $mid ? (get_the_category($mid->ID)[0] ?? null) : null;
       The Front Page
       <em>— <?php echo wp_date('l, d F Y'); ?></em>
     </span>
-    <span class="right">UPDATED <?php echo wp_date('H:i'); ?> IST · LIVE</span>
+    <?php /* The time of the newest story, in IST: not the time the page was
+             rendered (which, cached, could be hours old) and no "LIVE". */
+          $pb_latest = get_posts(['numberposts' => 1, 'post_status' => 'publish', 'orderby' => 'modified']);
+          if ($pb_latest): ?>
+    <span class="right">UPDATED <?php echo esc_html(wp_date('d M H:i', get_post_modified_time('U', true, $pb_latest[0]), new DateTimeZone('Asia/Kolkata'))); ?> IST</span>
+    <?php endif; ?>
   </div>
 
   <div class="front-page-grid">

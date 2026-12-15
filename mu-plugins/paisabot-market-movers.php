@@ -20,9 +20,8 @@
  */
 defined('ABSPATH') || exit;
 
-const PB_MM_API   = 'https://api.paisabot.com';
-const PB_MM_TTL   = 90;     // transient seconds
-const PB_MM_STALE = 900;    // seconds after which we badge data "Delayed"
+defined('PB_MM_API') || define('PB_MM_API', 'https://api.paisabot.com');   // overridable for local tests
+const PB_MM_TTL   = 30;     // transient seconds (the API labels freshness itself)
 
 /** GET a JSON path from the API, cached in a transient. Returns array|null. */
 function pb_mm_get(string $path): ?array {
@@ -55,6 +54,30 @@ function pb_mm_price($close, $m): string {
 function pb_mm_pct($pct): string {
     $p = (float) $pct;
     return ($p >= 0 ? '+' : '−') . number_format(abs($p), 2) . '%';
+}
+
+/**
+ * As-of text for one API row (QA R5/R15): "15 Dec 15:30 IST · Close",
+ * "15 Dec 11:02 IST · Delayed 4 min" or "… · Real-time". The API decides the
+ * label; rows from an API without labels fall back to their store time.
+ */
+function pb_mm_asof(array $i): string {
+    $word = ($i['status'] ?? '') === 'closed' ? 'Close' : ($i['label'] ?? '');
+    $when = $i['as_of_local'] ?? '';
+    if (!$when && !empty($i['updated_at'])) {
+        $when = wp_date('d M H:i', strtotime($i['updated_at']), new DateTimeZone('Asia/Kolkata')) . ' IST';
+    }
+    return trim($when . ($word ? ' · ' . $word : ''), ' ·');
+}
+
+/** The status word for a badge: LIVE only when the API says real-time. */
+function pb_mm_badge(array $i): array {
+    switch ($i['status'] ?? '') {
+        case 'live':    return ['LIVE', 'live'];
+        case 'delayed': return [$i['label'], 'delayed'];
+        case 'closed':  return ['Close', 'closed'];
+        default:        return ['', ''];
+    }
 }
 
 /** Fetch movers of one type, mapped to the given shape. */
@@ -111,6 +134,7 @@ add_filter('aiv_pulse_indices', function ($fallback) {
             'value' => $i['value'],
             'chg'   => $i['pct_change'],
             'up'    => (bool) $i['is_up'],
+            'asof'  => pb_mm_asof($i),
         ];
     }
     return $out ?: $fallback;
@@ -124,7 +148,7 @@ add_filter('aiv_market_items', function ($fallback) {
     foreach ($d['items'] as $i) {
         if (($i['grp'] ?? '') === 'sector') continue;   // macro indices only
         $out[] = ['n' => $i['name'], 'p' => $i['value'],
-                  'c' => $i['pct_change'], 'up' => (bool) $i['is_up']];
+                  'c' => $i['pct_change'], 'up' => (bool) $i['is_up'], 'asof' => pb_mm_asof($i)];
     }
     return $out ?: $fallback;
 });
@@ -140,6 +164,13 @@ add_filter('aiv_heatmap', function ($fallback) {
             'name' => $i['name'],
             'pct'  => $i['pct_change'],
             'up'   => (bool) $i['is_up'],
+            // numeric % per tab (QA R9); null = no figure for that period
+            'periods' => ['1d' => isset($i['pct']) ? (float) $i['pct'] : null,
+                          '5d' => $i['pct_5d'] ?? null, '1m' => $i['pct_1m'] ?? null,
+                          '1y' => $i['pct_1y'] ?? null],
+            'asof' => pb_mm_asof($i),
+            'status' => $i['status'] ?? '',
+            'label'  => $i['label'] ?? '',
         ];
         if ($n === 0) { $cell['large'] = true; $cell['sub'] = $i['name'] . ' · ' . $i['value']; }
         return $cell;
@@ -160,6 +191,7 @@ add_filter('aiv_dateline', function ($d) {
     if (isset($ix['SENSEX']))    $d['sensex'] = $ix['SENSEX']['pct_change'];
     if (isset($ix['NIFTY']))     $d['nifty']  = $ix['NIFTY']['pct_change'];
     if (isset($ix['USDINR']))    $d['rupee']  = ltrim((string) $ix['USDINR']['value'], '₹');
+    if (isset($ix['NIFTY']))     $d['asof']   = pb_mm_asof($ix['NIFTY']);
     return $d;
 });
 
@@ -173,14 +205,15 @@ add_filter('aiv_index_stories', function ($fallback) {
         'BANKNIFTY' => ['BANK NIFTY', 'Banking',     ['banking']],
         'USDINR'    => ['USD/INR',    'Currency',    ['currency', 'economy']],
         'GOLD'      => ['GOLD',       'Commodities', ['commodities', 'markets']],
-        'CRUDEOIL'  => ['CRUDE OIL',  'Energy',      ['energy', 'commodities']],
+        'CRUDEOIL'  => ['WTI CRUDE',  'Energy',      ['energy', 'commodities']],
     ];
     $out = []; $used = [];
     foreach ($map as $sym => [$label, $cat, $slugs]) {
         if (empty($ix[$sym])) continue;
         $i = $ix[$sym];
         $cell = ['symbol' => $label, 'value' => $i['value'], 'chg' => $i['pct_change'],
-                 'up' => (bool) $i['is_up'], 'cat' => $cat, 'title' => '', 'url' => home_url('/markets')];
+                 'up' => (bool) $i['is_up'], 'cat' => $cat, 'title' => '', 'url' => home_url('/markets'),
+                 'asof' => pb_mm_asof($i)];
         foreach ($slugs as $slug) {
             if (!get_category_by_slug($slug)) continue;
             $p = get_posts(['numberposts' => 1, 'category_name' => $slug, 'post_status' => 'publish',
@@ -197,51 +230,6 @@ add_filter('aiv_index_stories', function ($fallback) {
     return $out ?: $fallback;
 });
 
-/** Is the NSE regular session open now? (weekdays 09:15–15:30 IST; holidays not modelled) */
-function pb_mm_nse_open(): bool {
-    $now = new DateTime('now', new DateTimeZone('Asia/Kolkata'));
-    if ((int) $now->format('N') >= 6) return false;
-    $m = (int) $now->format('G') * 60 + (int) $now->format('i');
-    return $m >= 555 && $m < 930;
-}
-
-// ── Freshness note: inject "As of HH:MM IST" (+ Delayed badge) after the
-// homepage LIVE tag, without editing the theme (matches the existing
-// output-buffer pattern used by paisabot-activate-theme.php). ────────────────
-add_action('template_redirect', function () {
-    if (!(is_home() && !is_paged())) return;
-    ob_start(function ($html) {
-        if (strpos($html, 'class="live-tag"') === false) return $html;
-        $d = pb_mm_get('/status');
-        $label = '';
-        if (!pb_mm_nse_open() && !empty($d['sessions']['IN'])) {
-            // Market closed: no pulsing LIVE badge, and say which session the numbers are from.
-            $day   = wp_date('D j M', strtotime($d['sessions']['IN'] . ' 12:00:00 UTC'));
-            $live  = '<span class="live-tag"><span class="dot"></span>LIVE</span>';
-            $pos   = strpos($html, $live);
-            if ($pos === false) return $html;
-            $html  = substr_replace($html, '<span class="live-tag pb-closed">NSE closed</span>', $pos, strlen($live));
-            return preg_replace('/(<span class="live-tag pb-closed">.*?<\/span>)/s',
-                                '$1 <span class="pb-asof">Close of ' . esc_html($day) . '</span>', $html, 1);
-        }
-        if ($d && !empty($d['last_updated'])) {
-            $ts    = strtotime($d['last_updated']);
-            $stale = (time() - $ts) > PB_MM_STALE;
-            $ist   = gmdate('H:i', $ts + 5 * 3600 + 1800);   // IST = UTC+5:30
-            $label = ' <span class="pb-asof' . ($stale ? ' pb-stale' : '') . '">'
-                   . 'As of ' . esc_html($ist) . ' IST'
-                   . ($stale ? ' · Delayed' : '') . '</span>';
-        }
-        // insert right after the first LIVE tag
-        return preg_replace('/(<span class="live-tag">.*?<\/span>)/s', '$1' . $label, $html, 1);
-    });
-}, 1);
-
-add_action('wp_head', function () {
-    echo '<style id="pb-mm-css">'
-        . '.pb-asof{font-size:11px;font-weight:600;color:#6b7280;margin-left:8px;'
-        . 'letter-spacing:.02em;text-transform:none;white-space:nowrap}'
-        . '.pb-asof.pb-stale{color:#b45309}'
-        . '.live-tag.pb-closed{background:#6b7280}'
-        . '</style>';
-}, 100);
+/* The homepage badge and as-of line are rendered by the theme from the API's
+   own labels (theme 4.3.7+); the output-buffer injection that used to sit here
+   guessed NSE hours and said "LIVE" for data up to 15 min old. */

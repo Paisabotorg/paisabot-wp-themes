@@ -458,6 +458,25 @@ function aiv_stock_list(): array {
     return apply_filters('aiv_stock_list', []);
 }
 
+/* Sector heatmap scale (QA R9): below −0.05% red, above +0.05% green,
+   neutral between. The same steps are drawn as the legend. */
+function pb_hm_scale(): array {
+    return [['#A82A20', '≤ −2%'], ['#D45A4A', '−2 to −1%'], ['#E68A82', '−1 to −0.05%'],
+            ['#8A94A6', '−0.05 to +0.05%'],
+            ['#7BC09A', '+0.05 to +1%'], ['#3FA268', '+1 to +2%'], ['#1A7A4A', '≥ +2%']];
+}
+function pb_hm_color(?float $v): string {
+    if ($v === null) return '#4B5563';               // no figure for this period
+    $s = pb_hm_scale();
+    if ($v < -0.05) return $v <= -2 ? $s[0][0] : ($v <= -1 ? $s[1][0] : $s[2][0]);
+    if ($v <= 0.05) return $s[3][0];
+    return $v >= 2 ? $s[6][0] : ($v >= 1 ? $s[5][0] : $s[4][0]);
+}
+function pb_hm_fmt(?float $v): string {
+    if ($v === null) return '—';
+    return ($v >= 0 ? '+' : '−') . number_format(abs($v), 2) . '%';
+}
+
 /** Breaking news bar */
 function aiv_breaking(): array {
     $ps = get_posts(['numberposts'=>10, 'category_name'=>'breaking', 'post_status'=>'publish']);
