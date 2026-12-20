@@ -35,9 +35,6 @@
         <?php endforeach; ?>
       </nav>
       <div class="topbar-social">
-        <a href="#" aria-label="Facebook"><?php echo aiv_icon('i-fb'); ?></a>
-        <a href="#" aria-label="Twitter"><?php echo aiv_icon('i-tw'); ?></a>
-        <a href="#" aria-label="WhatsApp"><?php echo aiv_icon('i-wa'); ?></a>
         <a href="<?php bloginfo('rss2_url'); ?>" aria-label="RSS"><?php echo aiv_icon('i-rss'); ?></a>
       </div>
     </div>
@@ -45,15 +42,18 @@
 </div>
 
 <!-- ▸ MARKET TICKER -->
-<div class="market-strip" aria-label="Live market data" role="region">
+<?php $pb_strip = aiv_market_items(); ?>
+<?php if ($pb_strip): // no data (API down): no empty bar ?>
+<div class="market-strip" aria-label="Market data" role="region">
   <div class="market-label">
     <?php echo aiv_icon('i-trend-up'); ?> Markets
+    <?php if (!empty($pb_strip[0]['asof'])): ?><span class="strip-asof"><?php echo esc_html($pb_strip[0]['asof']); ?></span><?php endif; ?>
   </div>
   <div class="ticker-track">
     <div class="ticker-inner">
-      <?php foreach (array_merge(aiv_market_items(), aiv_market_items()) as $m): ?>
+      <?php foreach (array_merge($pb_strip, $pb_strip) as $m): ?>
       <div class="ticker-item">
-        <span class="t-name"><?php echo esc_html($m['n']); ?></span>
+        <span class="t-name"<?php if (!empty($m['asof'])) echo ' title="' . esc_attr($m['asof']) . '"'; ?>><?php echo esc_html($m['n']); ?></span>
         <span class="<?php echo $m['up'] ? 't-up' : 't-dn'; ?>">
           <?php echo aiv_icon($m['up'] ? 'i-trend-up' : 'i-trend-dn'); ?>
           <?php echo esc_html($m['c']); ?>
@@ -63,6 +63,7 @@
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- ▸ SITE HEADER -->
 <header class="site-header" id="site-header">
@@ -88,16 +89,15 @@
            per-site menus had drifted to an alphabetical list without Stocks. -->
       <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
         <?php
+          $pb_menu = pb_menu_sections(['economy' => 'Economy', 'banking' => 'Banking', 'technology' => 'Technology',
+                                       'opinion' => 'Opinion', 'history' => 'History']);
           $aiv_nav = [
             'home'           => ['label'=>'Home',           'url'=>home_url('/')],
             'indian-markets' => ['label'=>'Indian Markets', 'url'=>'https://markets.paisabot.com/?view=indian', 'external'=>true],
             'global-markets' => ['label'=>'Global Markets', 'url'=>'https://markets.paisabot.com/?view=global', 'external'=>true],
             'stocks'         => ['label'=>'Stocks',         'url'=>'https://analyse.paisabot.com', 'external'=>true],
             'news'           => ['label'=>'News',           'url'=>home_url('/?pb_view=news')],
-            'technology'     => ['label'=>'Technology',     'url'=>aiv_cat_url('technology')],
-            'opinion'        => ['label'=>'Opinion',        'url'=>aiv_cat_url('opinion')],
-            'history'        => ['label'=>'History',        'url'=>aiv_cat_url('history')],
-          ];
+          ] + $pb_menu;
           echo '<ul class="nav-list">';
           foreach ($aiv_nav as $slug => $item) {
             $url      = $item['url'] ?: home_url('/category/' . $slug);
@@ -202,9 +202,9 @@
       <li><a href="https://markets.paisabot.com/?view=global" target="_blank" rel="noopener noreferrer"><?php echo aiv_icon('i-trend-up'); ?> Global Markets</a></li>
       <li><a href="https://analyse.paisabot.com" target="_blank" rel="noopener noreferrer"><?php echo aiv_icon('i-trend-up'); ?> Stocks</a></li>
       <li><a href="<?php echo esc_url(home_url('/?pb_view=news')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> News</a></li>
-      <li><a href="<?php echo esc_url(aiv_cat_url('technology')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Technology</a></li>
-      <li><a href="<?php echo esc_url(aiv_cat_url('opinion')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Opinion</a></li>
-      <li><a href="<?php echo esc_url(aiv_cat_url('history')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> History</a></li>
+      <?php foreach ($pb_menu as $pb_m): ?>
+      <li><a href="<?php echo esc_url($pb_m['url']); ?>"><?php echo aiv_icon('i-arrow-r'); ?> <?php echo esc_html($pb_m['label']); ?></a></li>
+      <?php endforeach; ?>
     </ul>
   </nav>
   <?php get_template_part('template-parts/lang-switcher', null, ['variant' => 'drawer']); ?>

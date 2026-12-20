@@ -2,24 +2,26 @@
 /**
  * PaisaBot — Live market movers & indices on the homepage / markets page.
  *
- * Makes the theme's existing data hooks live from api.paisabot.com instead of
- * static placeholders — no theme edits needed:
+ * Fills the theme's market-data hooks from api.paisabot.com:
  *   aiv_mktd_gainers / aiv_mktd_losers  (Markets category page)
- *   aiv_stock_list                      (homepage "Top Stocks")
+ *   aiv_stock_list                      (homepage "Top Stocks" = Indian top gainers)
  *   aiv_pulse_indices                   (homepage "Key Indices")
+ *   aiv_market_items                    (top-bar ticker)
+ *   aiv_heatmap                         (NSE sector heatmap)
+ *   aiv_dateline                        (SENSEX / NIFTY / USD-INR in the dateline)
+ *   aiv_index_stories                   (index strip + the newest real story per topic)
  *
+ * Movers are Indian stocks only (region=IN); US stocks never mix into them.
  * Responses are cached in a WP transient (90s), and the API itself is
- * nginx-cached, so the homepage stays fast under load. If the API is
- * unreachable, filters return the theme's original static array (graceful
- * degradation) — the site never shows an empty/broken widget.
+ * nginx-cached. If the API is unreachable, the theme's defaults are EMPTY
+ * (theme 4.3.5+) and each block hides itself: no sample numbers are shown.
  *
  * Uploaded to wp-content/mu-plugins/ by the deploy pipeline.
  */
 defined('ABSPATH') || exit;
 
-const PB_MM_API   = 'https://api.paisabot.com';
-const PB_MM_TTL   = 90;     // transient seconds
-const PB_MM_STALE = 900;    // seconds after which we badge data "Delayed"
+defined('PB_MM_API') || define('PB_MM_API', 'https://api.paisabot.com');   // overridable for local tests
+const PB_MM_TTL   = 30;     // transient seconds (the API labels freshness itself)
 
 /** GET a JSON path from the API, cached in a transient. Returns array|null. */
 function pb_mm_get(string $path): ?array {
@@ -41,10 +43,11 @@ function pb_mm_get(string $path): ?array {
     return $data;
 }
 
-/** Format a numeric close for display, currency by market. */
-function pb_mm_price($close, string $market): string {
-    $sym = ($market === 'NSE') ? '₹' : (in_array($market, ['NASDAQ', 'NYSE'], true) ? '$' : '');
-    return $sym . number_format((float) $close, 2);
+/** Format a numeric close for display, currency from the stock's region. */
+function pb_mm_price($close, $m): string {
+    $us  = is_array($m) ? (($m['region'] ?? '') === 'US' || ($m['currency'] ?? '') === 'USD')
+                        : in_array($m, ['NASDAQ', 'NYSE', 'CBOE'], true);
+    return ($us ? '$' : '₹') . number_format((float) $close, 2);
 }
 
 /** Format a signed percent like the theme expects: "+1.23%" / "−0.42%". */
@@ -53,9 +56,33 @@ function pb_mm_pct($pct): string {
     return ($p >= 0 ? '+' : '−') . number_format(abs($p), 2) . '%';
 }
 
+/**
+ * As-of text for one API row (QA R5/R15): "15 Dec 15:30 IST · Close",
+ * "15 Dec 11:02 IST · Delayed 4 min" or "… · Real-time". The API decides the
+ * label; rows from an API without labels fall back to their store time.
+ */
+function pb_mm_asof(array $i): string {
+    $word = ($i['status'] ?? '') === 'closed' ? 'Close' : ($i['label'] ?? '');
+    $when = $i['as_of_local'] ?? '';
+    if (!$when && !empty($i['updated_at'])) {
+        $when = wp_date('d M H:i', strtotime($i['updated_at']), new DateTimeZone('Asia/Kolkata')) . ' IST';
+    }
+    return trim($when . ($word ? ' · ' . $word : ''), ' ·');
+}
+
+/** The status word for a badge: LIVE only when the API says real-time. */
+function pb_mm_badge(array $i): array {
+    switch ($i['status'] ?? '') {
+        case 'live':    return ['LIVE', 'live'];
+        case 'delayed': return [$i['label'], 'delayed'];
+        case 'closed':  return ['Close', 'closed'];
+        default:        return ['', ''];
+    }
+}
+
 /** Fetch movers of one type, mapped to the given shape. */
 function pb_mm_movers(string $type, int $limit): array {
-    $d = pb_mm_get("/movers?type={$type}&limit={$limit}");
+    $d = pb_mm_get("/movers?type={$type}&limit={$limit}&region=IN");
     return ($d && !empty($d['items'])) ? $d['items'] : [];
 }
 
@@ -65,8 +92,8 @@ add_filter('aiv_mktd_gainers', function ($fallback) {
     if (!$items) return $fallback;
     return array_map(fn($m) => [
         'name'  => $m['company_name'] ?: $m['symbol'],
-        'sym'   => $m['symbol'],
-        'price' => pb_mm_price($m['close'], $m['market']),
+        'sym'   => $m['ticker'] ?? $m['symbol'],
+        'price' => pb_mm_price($m['close'], $m),
         'chg'   => pb_mm_pct($m['change_pct']),
     ], $items);
 });
@@ -75,8 +102,8 @@ add_filter('aiv_mktd_losers', function ($fallback) {
     if (!$items) return $fallback;
     return array_map(fn($m) => [
         'name'  => $m['company_name'] ?: $m['symbol'],
-        'sym'   => $m['symbol'],
-        'price' => pb_mm_price($m['close'], $m['market']),
+        'sym'   => $m['ticker'] ?? $m['symbol'],
+        'price' => pb_mm_price($m['close'], $m),
         'chg'   => pb_mm_pct($m['change_pct']),
     ], $items);
 });
@@ -88,7 +115,7 @@ add_filter('aiv_stock_list', function ($fallback) {
     return array_map(fn($m) => [
         'ticker' => $m['symbol'],
         'name'   => $m['company_name'] ?: $m['symbol'],
-        'price'  => pb_mm_price($m['close'], $m['market']),
+        'price'  => pb_mm_price($m['close'], $m),
         'chg'    => pb_mm_pct($m['change_pct']),
         'up'     => (bool) $m['is_up'],
         'sector' => $m['market'],
@@ -107,6 +134,7 @@ add_filter('aiv_pulse_indices', function ($fallback) {
             'value' => $i['value'],
             'chg'   => $i['pct_change'],
             'up'    => (bool) $i['is_up'],
+            'asof'  => pb_mm_asof($i),
         ];
     }
     return $out ?: $fallback;
@@ -120,7 +148,7 @@ add_filter('aiv_market_items', function ($fallback) {
     foreach ($d['items'] as $i) {
         if (($i['grp'] ?? '') === 'sector') continue;   // macro indices only
         $out[] = ['n' => $i['name'], 'p' => $i['value'],
-                  'c' => $i['pct_change'], 'up' => (bool) $i['is_up']];
+                  'c' => $i['pct_change'], 'up' => (bool) $i['is_up'], 'asof' => pb_mm_asof($i)];
     }
     return $out ?: $fallback;
 });
@@ -136,38 +164,72 @@ add_filter('aiv_heatmap', function ($fallback) {
             'name' => $i['name'],
             'pct'  => $i['pct_change'],
             'up'   => (bool) $i['is_up'],
+            // numeric % per tab (QA R9); null = no figure for that period
+            'periods' => ['1d' => isset($i['pct']) ? (float) $i['pct'] : null,
+                          '5d' => $i['pct_5d'] ?? null, '1m' => $i['pct_1m'] ?? null,
+                          '1y' => $i['pct_1y'] ?? null],
+            'asof' => pb_mm_asof($i),
+            'status' => $i['status'] ?? '',
+            'label'  => $i['label'] ?? '',
         ];
         if ($n === 0) { $cell['large'] = true; $cell['sub'] = $i['name'] . ' · ' . $i['value']; }
         return $cell;
     }, $sectors, array_keys($sectors));
 });
 
-// ── Freshness note: inject "As of HH:MM IST" (+ Delayed badge) after the
-// homepage LIVE tag, without editing the theme (matches the existing
-// output-buffer pattern used by paisabot-activate-theme.php). ────────────────
-add_action('template_redirect', function () {
-    if (!(is_home() && !is_paged())) return;
-    ob_start(function ($html) {
-        if (strpos($html, 'class="live-tag"') === false) return $html;
-        $d = pb_mm_get('/status');
-        $label = '';
-        if ($d && !empty($d['last_updated'])) {
-            $ts    = strtotime($d['last_updated']);
-            $stale = (time() - $ts) > PB_MM_STALE;
-            $ist   = gmdate('H:i', $ts + 5 * 3600 + 1800);   // IST = UTC+5:30
-            $label = ' <span class="pb-asof' . ($stale ? ' pb-stale' : '') . '">'
-                   . 'As of ' . esc_html($ist) . ' IST'
-                   . ($stale ? ' · Delayed' : '') . '</span>';
-        }
-        // insert right after the first LIVE tag
-        return preg_replace('/(<span class="live-tag">.*?<\/span>)/s', '$1' . $label, $html, 1);
-    });
-}, 1);
+/** /indices rows keyed by symbol (macro + sector). */
+function pb_mm_indices(): array {
+    $d = pb_mm_get('/indices');
+    $out = [];
+    foreach (($d['items'] ?? []) as $i) $out[$i['symbol']] = $i;
+    return $out;
+}
 
-add_action('wp_head', function () {
-    echo '<style id="pb-mm-css">'
-        . '.pb-asof{font-size:11px;font-weight:600;color:#6b7280;margin-left:8px;'
-        . 'letter-spacing:.02em;text-transform:none;white-space:nowrap}'
-        . '.pb-asof.pb-stale{color:#b45309}'
-        . '</style>';
-}, 100);
+// ── Dateline: SENSEX / NIFTY % and USD/INR level ─────────────────────────────
+add_filter('aiv_dateline', function ($d) {
+    $ix = pb_mm_indices();
+    if (isset($ix['SENSEX']))    $d['sensex'] = $ix['SENSEX']['pct_change'];
+    if (isset($ix['NIFTY']))     $d['nifty']  = $ix['NIFTY']['pct_change'];
+    if (isset($ix['USDINR']))    $d['rupee']  = ltrim((string) $ix['USDINR']['value'], '₹');
+    if (isset($ix['NIFTY']))     $d['asof']   = pb_mm_asof($ix['NIFTY']);
+    return $d;
+});
+
+// ── Index strip: live level + the newest published story on that topic ──────
+add_filter('aiv_index_stories', function ($fallback) {
+    $ix = pb_mm_indices();
+    if (!$ix) return $fallback;
+    // index symbol => [label, category label, WP category slugs to try]
+    $map = [
+        'NIFTY'     => ['NIFTY 50',   'Markets',     ['markets', 'stocks']],
+        'BANKNIFTY' => ['BANK NIFTY', 'Banking',     ['banking']],
+        'USDINR'    => ['USD/INR',    'Currency',    ['currency', 'economy']],
+        'GOLD'      => ['GOLD',       'Commodities', ['commodities', 'markets']],
+        'CRUDEOIL'  => ['WTI CRUDE',  'Energy',      ['energy', 'commodities']],
+    ];
+    $out = []; $used = [];
+    foreach ($map as $sym => [$label, $cat, $slugs]) {
+        if (empty($ix[$sym])) continue;
+        $i = $ix[$sym];
+        $cell = ['symbol' => $label, 'value' => $i['value'], 'chg' => $i['pct_change'],
+                 'up' => (bool) $i['is_up'], 'cat' => $cat, 'title' => '', 'url' => home_url('/markets'),
+                 'asof' => pb_mm_asof($i)];
+        foreach ($slugs as $slug) {
+            if (!get_category_by_slug($slug)) continue;
+            $p = get_posts(['numberposts' => 1, 'category_name' => $slug, 'post_status' => 'publish',
+                            'post__not_in' => $used, 'date_query' => [['after' => '3 days ago']]]);
+            if ($p) {
+                $used[] = $p[0]->ID;
+                $cell['title'] = get_the_title($p[0]);
+                $cell['url']   = get_permalink($p[0]);
+                break;
+            }
+        }
+        $out[] = $cell;
+    }
+    return $out ?: $fallback;
+});
+
+/* The homepage badge and as-of line are rendered by the theme from the API's
+   own labels (theme 4.3.7+); the output-buffer injection that used to sit here
+   guessed NSE hours and said "LIVE" for data up to 15 min old. */
