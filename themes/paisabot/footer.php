@@ -14,9 +14,6 @@
           <span class="footer-logo-name"><span class="paisa-pill">Paisa</span><em>Bot</em></span>
           <p class="footer-desc"><?php echo esc_html(get_bloginfo('description') ?: 'Trusted economic and financial news in your language, powered by AI translation and an editorial team of veteran journalists.'); ?></p>
           <div class="footer-socials">
-            <a href="#" aria-label="Facebook"><?php echo aiv_icon('i-fb'); ?></a>
-            <a href="#" aria-label="Twitter"><?php echo aiv_icon('i-tw'); ?></a>
-            <a href="#" aria-label="WhatsApp"><?php echo aiv_icon('i-wa'); ?></a>
             <a href="<?php bloginfo('rss2_url'); ?>" aria-label="RSS Feed"><?php echo aiv_icon('i-rss'); ?></a>
           </div>
         </div>
@@ -51,7 +48,8 @@
             <a href="<?php echo esc_url(home_url('/about')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> About PaisaBot</a>
             <a href="<?php echo esc_url(home_url('/editorial-policy')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Editorial Policy</a>
             <a href="<?php echo esc_url(home_url('/contact')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Contact</a>
-            <a href="<?php echo esc_url(home_url('/privacy-policy')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Privacy Policy</a>
+            <a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Privacy Policy</a>
+            <a href="<?php echo esc_url(home_url('/terms/')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Terms of Use</a>
             <a href="<?php echo esc_url(home_url('/disclaimer')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Disclaimer</a>
           </nav>
         </div>
@@ -62,10 +60,11 @@
   <div class="footer-bottom">
     <div class="wrap">
       <span>&copy; <?php echo date('Y'); ?> <a href="https://www.paisabot.com/">PaisaBot</a>. All rights reserved.</span>
-      <span>Available in
-        <span style="color:var(--amber-2);font-weight:700">EN · ML · HI · TE</span>
-        · Powered by IndicTrans2
-      </span>
+      <nav class="footer-editions" aria-label="Editions">Editions:
+        <?php foreach (pb_editions() as $pb_code => $pb_e): ?>
+          <a href="<?php echo esc_url($pb_e['home'] . '/'); ?>" lang="<?php echo esc_attr($pb_code); ?>" hreflang="<?php echo esc_attr($pb_code); ?>"><?php echo esc_html($pb_e['native']); ?></a>
+        <?php endforeach; ?>
+      </nav>
     </div>
   </div>
 </footer>
