@@ -29,25 +29,16 @@ $mid_cat = $mid ? (get_the_category($mid->ID)[0] ?? null) : null;
   <div class="front-page-grid">
 
     <!-- LEAD -->
-    <a class="fp-lead" href="<?php echo esc_url(get_permalink($top)); ?>">
+    <a class="fp-lead<?php echo has_post_thumbnail($top) ? '' : ' is-text'; ?>" href="<?php echo esc_url(get_permalink($top)); ?>">
+      <?php if (has_post_thumbnail($top)): ?>
       <div class="fp-image">
-        <?php if (has_post_thumbnail($top)):
-          // LCP element: eager + high priority, never lazy.
-          echo get_the_post_thumbnail($top, 'aiv-hero', [
-            'alt' => get_the_title($top), 'loading' => 'eager',
-            'fetchpriority' => 'high', 'decoding' => 'async',
-          ]);
-        else: ?>
-          <div class="card-img-placeholder">
-            <svg viewBox="0 0 40 40" width="60" height="60" style="opacity:.2">
-              <rect x="7"  y="22" width="5"  height="12" rx="2" fill="#fff"/>
-              <rect x="14" y="15" width="5"  height="19" rx="2" fill="#fff" opacity=".75"/>
-              <rect x="21" y="9"  width="5"  height="25" rx="2" fill="#fff" opacity=".5"/>
-              <rect x="28" y="5"  width="5"  height="29" rx="2" fill="#fff" opacity=".3"/>
-            </svg>
-          </div>
-        <?php endif; ?>
+        <?php // LCP element: eager + high priority, never lazy.
+        echo get_the_post_thumbnail($top, 'aiv-hero', [
+          'alt' => get_the_title($top), 'loading' => 'eager',
+          'fetchpriority' => 'high', 'decoding' => 'async',
+        ]); ?>
       </div>
+      <?php endif; ?>
       <?php if ($top_cat): ?>
         <span class="fp-cat" style="color: var(--cat-<?php echo esc_attr($top_cat->slug); ?>, var(--amber-3))"><?php echo esc_html($top_cat->name); ?> · Lead Story</span>
       <?php endif; ?>
@@ -66,12 +57,10 @@ $mid_cat = $mid ? (get_the_category($mid->ID)[0] ?? null) : null;
 
     <!-- MID -->
     <?php if ($mid): ?>
-    <a class="fp-mid" href="<?php echo esc_url(get_permalink($mid)); ?>">
-      <div class="fp-image-sm">
-        <?php if (has_post_thumbnail($mid)):
-          echo get_the_post_thumbnail($mid, 'aiv-mid', ['alt' => get_the_title($mid)]);
-        endif; ?>
-      </div>
+    <a class="fp-mid<?php echo has_post_thumbnail($mid) ? '' : ' is-text'; ?>" href="<?php echo esc_url(get_permalink($mid)); ?>">
+      <?php if (has_post_thumbnail($mid)): ?>
+      <div class="fp-image-sm"><?php echo get_the_post_thumbnail($mid, 'aiv-mid', ['alt' => get_the_title($mid)]); ?></div>
+      <?php endif; ?>
       <?php if ($mid_cat): ?>
         <span class="fp-cat" style="color: var(--cat-<?php echo esc_attr($mid_cat->slug); ?>, var(--cat-markets))"><?php echo esc_html($mid_cat->name); ?></span>
       <?php endif; ?>

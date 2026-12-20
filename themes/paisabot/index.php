@@ -69,12 +69,12 @@ else:
         <?php if (have_posts()): ?>
         <div class="news-rows">
           <?php while (have_posts()): the_post(); ?>
-          <article <?php post_class('news-row'); ?>>
+          <article <?php post_class(has_post_thumbnail() ? 'news-row' : 'news-row is-text'); ?>>
+            <?php if (has_post_thumbnail()): ?>
             <a href="<?php the_permalink(); ?>" class="news-row-img" tabindex="-1" aria-hidden="true">
-              <?php if (has_post_thumbnail()):
-                the_post_thumbnail('aiv-thumb', ['alt'=>'','loading'=>'lazy']);
-              endif; ?>
+              <?php the_post_thumbnail('aiv-thumb', ['alt' => '', 'loading' => 'lazy']); ?>
             </a>
+            <?php endif; ?>
             <div class="news-row-body">
               <?php aiv_cat(); ?>
               <h3 class="news-row-title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>

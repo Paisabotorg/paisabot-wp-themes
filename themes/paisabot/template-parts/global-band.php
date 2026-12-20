@@ -18,7 +18,9 @@ foreach (array_slice($posts, 0, 4) as $i => $p) {
         'pct'    => $c['pct']    ?? '',
     ];
 }
-if (!$merged) return;
+// English: say so when there is nothing new. Other editions: hide the block (QA R16, R28).
+if (!$merged && pb_current_edition() !== 'en') return;
+$global_url = pb_section_url(['global', 'global-markets']);
 ?>
 <section class="section-band">
   <div class="section-band-hd">
@@ -26,10 +28,11 @@ if (!$merged) return;
       <h2>Global</h2>
       <p class="tagline">What moved overnight in the four economies most likely to move ours.</p>
     </div>
-    <a class="sec-more" href="<?php echo esc_url(get_category_link(get_cat_ID('Global'))); ?>">
+    <a class="sec-more" href="<?php echo esc_url($global_url); ?>">
       All World news <?php echo aiv_icon('i-arrow-r'); ?>
     </a>
   </div>
+  <?php if (!$merged) pb_no_new_stories('Global', $global_url); ?>
   <div class="global-grid">
     <?php foreach ($merged as $m): ?>
     <a class="global-cell" href="<?php echo esc_url($m['url']); ?>">

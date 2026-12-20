@@ -1,8 +1,8 @@
 <?php
 $bank = aiv_banking_posts(4);
-if (!$bank) return;
 $feature = array_shift($bank);
-$fc = get_the_category($feature->ID)[0] ?? null;
+$fc = $feature ? (get_the_category($feature->ID)[0] ?? null) : null;
+$bank_url = pb_section_url(['banking']);
 ?>
 <section class="section-band dark">
   <div class="wrap">
@@ -11,18 +11,17 @@ $fc = get_the_category($feature->ID)[0] ?? null;
         <h2>Banking</h2>
         <p class="tagline">Capital raises, NIM trends, and the cycle the market doesn't yet trust.</p>
       </div>
-      <a class="sec-more" href="<?php echo esc_url(get_category_link(get_cat_ID('Banking'))); ?>">
+      <a class="sec-more" href="<?php echo esc_url($bank_url); ?>">
         All Banking <?php echo aiv_icon('i-arrow-r'); ?>
       </a>
     </div>
 
+    <?php if (!$feature): pb_no_new_stories('Banking', $bank_url); else: ?>
     <div class="banking-grid">
       <a class="banking-feature" href="<?php echo esc_url(get_permalink($feature)); ?>">
-        <div class="bf-image">
-          <?php if (has_post_thumbnail($feature)):
-            echo get_the_post_thumbnail($feature, 'aiv-banking');
-          endif; ?>
-        </div>
+        <?php if (has_post_thumbnail($feature)): ?>
+        <div class="bf-image"><?php echo get_the_post_thumbnail($feature, 'aiv-banking'); ?></div>
+        <?php endif; ?>
         <span class="fp-cat"><?php echo $fc ? esc_html($fc->name) : 'Banking'; ?> · Feature</span>
         <h3><?php echo esc_html(get_the_title($feature)); ?></h3>
         <p><?php echo esc_html(wp_trim_words(get_the_excerpt($feature), 36, '…')); ?></p>
@@ -40,14 +39,13 @@ $fc = get_the_category($feature->ID)[0] ?? null;
               <?php echo get_the_date('j M', $b); ?> · <?php echo aiv_read_time($b->ID); ?> read
             </div>
           </div>
-          <div class="br-image">
-            <?php if (has_post_thumbnail($b)):
-              echo get_the_post_thumbnail($b, 'aiv-thumb', ['alt'=>'']);
-            endif; ?>
-          </div>
+          <?php if (has_post_thumbnail($b)): ?>
+          <div class="br-image"><?php echo get_the_post_thumbnail($b, 'aiv-thumb', ['alt'=>'']); ?></div>
+          <?php endif; ?>
         </a>
         <?php endforeach; ?>
       </div>
     </div>
+    <?php endif; ?>
   </div>
 </section>

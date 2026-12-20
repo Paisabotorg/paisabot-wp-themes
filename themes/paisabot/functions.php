@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 require get_template_directory() . '/inc/seo.php';
 require get_template_directory() . '/inc/pages.php';
 require get_template_directory() . '/inc/numbers.php';
+require get_template_directory() . '/inc/home.php';
 
 /* One-time branding repair: the editions were titled "English"/"Hindi"/…
    which poisoned every <title> and og:site_name. Brand = PaisaBot. */
@@ -302,8 +303,9 @@ function aiv_read_time(int $id = 0): string {
     return max(1, (int) ceil($wc / $wpm)) . ' min';
 }
 
+/** A story without its own picture gets a text-only card: no stand-in image (QA R27). */
 function aiv_placeholder(): string {
-    return '<div class="card-img-placeholder">' . aiv_icon('newspaper') . '</div>';
+    return '';
 }
 
 function aiv_initials(string $name): string {
@@ -319,90 +321,63 @@ function aiv_initials(string $name): string {
    Override these in a child theme to wire to your CMS structure.
    ════════════════════════════════════════════════════════════════════════ */
 
-/** Top story (hero lead) — first sticky post, fallback to latest */
+/** Top story (hero lead): a sticky post if it is fresh and on the business beat, else the newest that is. */
 function aiv_top_story(): ?WP_Post {
-    $sticky = get_option('sticky_posts');
-    if ($sticky) {
-        $p = get_post($sticky[0]);
-        if ($p) return $p;
+    foreach (get_option('sticky_posts', []) as $id) {
+        $p = get_post($id);
+        if ($p && $p->post_status === 'publish' && pb_age_hours($p) <= PB_FRESH_HOURS
+            && has_category(PB_LEAD_SECTIONS, $p) && !pb_is_offbeat($p) && !pb_is_untranslated($p)) {
+            pb_home_state($p);
+            return $p;
+        }
     }
-    $q = new WP_Query(['posts_per_page' => 1, 'post_status' => 'publish', 'ignore_sticky_posts' => 1]);
-    return $q->posts[0] ?? null;
+    foreach ([PB_FRESH_HOURS, PB_MAX_AGE_HOURS] as $h) {
+        $p = pb_pick(PB_LEAD_SECTIONS, 1, ['hours' => $h, 'offbeat' => false]);
+        if ($p) return $p[0];
+    }
+    return null;
 }
 
 /** Front-page MID story (right of lead) */
 function aiv_mid_story(int $exclude = 0): ?WP_Post {
-    $sticky = array_filter(get_option('sticky_posts', []), fn($id) => $id !== $exclude);
-    if (count($sticky) > 1) {
-        $p = get_post(array_values($sticky)[1] ?? null);
-        if ($p) return $p;
-    }
-    $q = new WP_Query([
-        'posts_per_page' => 1,
-        'post__not_in'   => array_filter([$exclude]),
-        'category_name'  => 'markets',
-        'ignore_sticky_posts' => 1,
-    ]);
-    return $q->posts[0] ?? null;
+    return pb_pick(['markets', 'stocks'], 1, ['offbeat' => false])[0] ?? null;
 }
 
-/** Front-page RIGHT column — 4 stories from different categories */
+/** Front-page RIGHT column — one story from each of several sections, then the newest */
 function aiv_right_stories(array $exclude = [], int $n = 4): array {
-    $cats = ['banking', 'global', 'opinion', 'economy', 'policy', 'foreign-policy', 'technology'];
-    $out  = [];
-    foreach ($cats as $slug) {
-        if (count($out) >= $n) break;
-        $q = new WP_Query([
-            'posts_per_page'      => 1,
-            'category_name'       => $slug,
-            'post__not_in'        => array_merge($exclude, wp_list_pluck($out, 'ID')),
-            'ignore_sticky_posts' => 1,
-        ]);
-        if (!empty($q->posts)) $out[] = $q->posts[0];
+    $out = [];
+    foreach ([['banking'], ['global', 'global-markets'], ['economy', 'policy'], ['technology', 'personal-finance']] as $s) {
+        if (count($out) < $n) $out = array_merge($out, pb_pick($s, 1, ['hours' => PB_FRESH_HOURS]));
     }
-    // Backfill from recent if categories aren't populated yet
-    if (count($out) < $n) {
-        $fill = new WP_Query([
-            'posts_per_page'      => $n - count($out),
-            'post__not_in'        => array_merge($exclude, wp_list_pluck($out, 'ID')),
-            'ignore_sticky_posts' => 1,
-        ]);
-        $out = array_merge($out, $fill->posts);
-    }
-    return $out;
+    return count($out) < $n ? array_merge($out, pb_pick([], $n - count($out))) : $out;
 }
 
-/** The Briefing — posts tagged "briefing" (fallback: top 5 recent) */
+/** The Briefing: posts tagged "briefing" in the last 48 hours, topped up with the newest business stories */
 function aiv_briefing_posts(int $n = 5): array {
-    $q = new WP_Query([
-        'posts_per_page' => $n,
-        'tag'            => 'briefing',
-        'orderby'        => 'date',
-        'order'          => 'DESC',
-    ]);
-    if ($q->have_posts()) return $q->posts;
-    return get_posts(['numberposts' => $n, 'post_status' => 'publish']);
+    $out = [];
+    $tagged = get_posts(['numberposts' => $n, 'tag' => 'briefing', 'category_name' => implode(',', PB_LEAD_SECTIONS),
+        'date_query' => [['column' => 'post_date_gmt', 'after' => gmdate('Y-m-d H:i:s', time() - PB_FRESH_HOURS * 3600)]]]);
+    foreach ($tagged as $p) {
+        if (isset(pb_home_state()['keys'][pb_story_key($p)]) || pb_is_offbeat($p) || pb_is_untranslated($p)) continue;
+        pb_home_state($p);
+        $out[] = $p;
+    }
+    return array_merge($out, pb_pick(PB_LEAD_SECTIONS, $n - count($out), ['offbeat' => false]));
 }
 
 /** Opinion columns ("Voices") */
 function aiv_voices_posts(int $n = 4): array {
-    $q = new WP_Query([
-        'posts_per_page' => $n,
-        'category_name'  => 'opinion',
-    ]);
-    return $q->posts;
+    return pb_pick(['opinion'], $n);
 }
 
-/** Banking feature + 3 secondary rows */
+/** Banking feature + 3 secondary rows, last 48 hours only */
 function aiv_banking_posts(int $n = 4): array {
-    $q = new WP_Query(['posts_per_page' => $n, 'category_name' => 'banking']);
-    return $q->posts;
+    return pb_section_posts(['banking'], $n);
 }
 
-/** Global cells (4 stories, ideally one per region) */
+/** Global cells, last 48 hours only */
 function aiv_global_posts(int $n = 4): array {
-    $q = new WP_Query(['posts_per_page' => $n, 'category_name' => 'global']);
-    return $q->posts;
+    return pb_section_posts(['global', 'global-markets'], $n);
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -481,8 +456,8 @@ function pb_hm_fmt(?float $v): string {
 
 /** Breaking news bar */
 function aiv_breaking(): array {
-    $ps = get_posts(['numberposts'=>10, 'category_name'=>'breaking', 'post_status'=>'publish']);
-    return $ps ?: get_posts(['numberposts'=>10, 'post_status'=>'publish']);
+    $opt = ['hours' => PB_FRESH_HOURS, 'offbeat' => false, 'mark' => false];
+    return pb_pick(['breaking'], 10, $opt) ?: pb_pick(PB_LEAD_SECTIONS, 10, $opt);
 }
 
 /* ════════════════════════════════════════════════════════════════════════
