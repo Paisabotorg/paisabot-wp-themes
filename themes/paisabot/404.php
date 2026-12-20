@@ -24,18 +24,10 @@
         </div>
         <div class="news-rows">
           <?php
-          $recent = get_posts(['numberposts' => 5, 'post_status' => 'publish']);
+          $recent = pb_pick([], 5, ['mark' => false]);
           foreach ($recent as $p):
           ?>
-          <article class="news-row">
-            <a href="<?php echo esc_url(get_permalink($p->ID)); ?>" class="news-row-img" tabindex="-1" aria-hidden="true">
-              <?php $thumb = get_the_post_thumbnail_url($p->ID, 'aiv-thumb');
-              if ($thumb): ?>
-              <img src="<?php echo esc_url($thumb); ?>" alt="" loading="lazy">
-              <?php else: ?>
-              <div class="news-row-img-ph"><?php echo aiv_icon('newspaper'); ?></div>
-              <?php endif; ?>
-            </a>
+          <article class="news-row is-text">
             <div class="news-row-body">
               <h3 class="news-row-title">
                 <a href="<?php echo esc_url(get_permalink($p->ID)); ?>">

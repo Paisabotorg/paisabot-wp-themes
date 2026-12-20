@@ -271,13 +271,27 @@ function aiv_icon(string $id, string $cls = ''): string {
     return "<svg{$a} aria-hidden=\"true\"><use href=\"{$href}\"/></svg>";
 }
 
-/* Slug-safe category URL — works on all language sites (slug is always English) */
-function aiv_cat_url(string $slug): string {
-    $cat = get_category_by_slug($slug);
-    if ($cat) return get_category_link($cat->term_id);
-    // This edition has no such section yet (History only exists in English):
-    // link to the English edition's section rather than a 404.
-    return 'https://www.paisabot.com/category/' . rawurlencode($slug) . '/';
+/* Sections the pipeline files stories under (news-pipeline sections.py). Created once per edition: the
+   regional sites had only Markets and Blog, so everything else fell into Blog (QA R21). An empty one is
+   never linked, see pb_menu_sections(). Names are English on every edition (owner's decision). */
+add_action('init', function () {
+    if (get_option('pb_sections_v1') === '1') return;
+    foreach (['Markets', 'Stocks', 'Economy', 'Policy', 'Banking', 'Global', 'Personal Finance', 'Technology'] as $name) {
+        $slug = sanitize_title($name);
+        if (!term_exists($slug, 'category')) wp_insert_term($name, 'category', ['slug' => $slug]);
+    }
+    update_option('pb_sections_v1', '1', true);
+}, 3);
+
+/* Of these sections (slug => label), the ones this edition has stories in: slug => [label, url].
+   A menu never opens an empty page (QA R23, R32). */
+function pb_menu_sections(array $want): array {
+    $out = [];
+    foreach ($want as $slug => $label) {
+        $c = get_category_by_slug($slug);
+        if ($c && $c->count > 0) $out[$slug] = ['label' => $label, 'url' => get_category_link($c->term_id)];
+    }
+    return $out;
 }
 
 /* Category badge — anchor (don't nest inside other <a>) */

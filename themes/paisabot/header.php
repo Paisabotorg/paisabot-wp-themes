@@ -43,6 +43,7 @@
 
 <!-- ▸ MARKET TICKER -->
 <?php $pb_strip = aiv_market_items(); ?>
+<?php if ($pb_strip): // no data (API down): no empty bar ?>
 <div class="market-strip" aria-label="Market data" role="region">
   <div class="market-label">
     <?php echo aiv_icon('i-trend-up'); ?> Markets
@@ -62,6 +63,7 @@
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <!-- ▸ SITE HEADER -->
 <header class="site-header" id="site-header">
@@ -87,16 +89,15 @@
            per-site menus had drifted to an alphabetical list without Stocks. -->
       <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
         <?php
+          $pb_menu = pb_menu_sections(['economy' => 'Economy', 'banking' => 'Banking', 'technology' => 'Technology',
+                                       'opinion' => 'Opinion', 'history' => 'History']);
           $aiv_nav = [
             'home'           => ['label'=>'Home',           'url'=>home_url('/')],
             'indian-markets' => ['label'=>'Indian Markets', 'url'=>'https://markets.paisabot.com/?view=indian', 'external'=>true],
             'global-markets' => ['label'=>'Global Markets', 'url'=>'https://markets.paisabot.com/?view=global', 'external'=>true],
             'stocks'         => ['label'=>'Stocks',         'url'=>'https://analyse.paisabot.com', 'external'=>true],
             'news'           => ['label'=>'News',           'url'=>home_url('/?pb_view=news')],
-            'technology'     => ['label'=>'Technology',     'url'=>aiv_cat_url('technology')],
-            'opinion'        => ['label'=>'Opinion',        'url'=>aiv_cat_url('opinion')],
-            'history'        => ['label'=>'History',        'url'=>aiv_cat_url('history')],
-          ];
+          ] + $pb_menu;
           echo '<ul class="nav-list">';
           foreach ($aiv_nav as $slug => $item) {
             $url      = $item['url'] ?: home_url('/category/' . $slug);
@@ -201,9 +202,9 @@
       <li><a href="https://markets.paisabot.com/?view=global" target="_blank" rel="noopener noreferrer"><?php echo aiv_icon('i-trend-up'); ?> Global Markets</a></li>
       <li><a href="https://analyse.paisabot.com" target="_blank" rel="noopener noreferrer"><?php echo aiv_icon('i-trend-up'); ?> Stocks</a></li>
       <li><a href="<?php echo esc_url(home_url('/?pb_view=news')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> News</a></li>
-      <li><a href="<?php echo esc_url(aiv_cat_url('technology')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Technology</a></li>
-      <li><a href="<?php echo esc_url(aiv_cat_url('opinion')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Opinion</a></li>
-      <li><a href="<?php echo esc_url(aiv_cat_url('history')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> History</a></li>
+      <?php foreach ($pb_menu as $pb_m): ?>
+      <li><a href="<?php echo esc_url($pb_m['url']); ?>"><?php echo aiv_icon('i-arrow-r'); ?> <?php echo esc_html($pb_m['label']); ?></a></li>
+      <?php endforeach; ?>
     </ul>
   </nav>
   <?php get_template_part('template-parts/lang-switcher', null, ['variant' => 'drawer']); ?>
