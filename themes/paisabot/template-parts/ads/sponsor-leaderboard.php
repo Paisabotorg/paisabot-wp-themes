@@ -1,7 +1,8 @@
 <?php
 /**
  * Full-width sponsor leaderboard ad (between sections).
- * Pulls from widget area if active; otherwise renders a default house ad.
+ * Pulls from widget area if active; otherwise renders the default only for a
+ * house ad ('kind' => 'house'). Sponsor slots without a sold ad render nothing.
  *
  * Usage:
  *   get_template_part('template-parts/ads/sponsor-leaderboard', null, [
@@ -36,7 +37,10 @@ if (!empty($args['slot']) && is_active_sidebar($args['slot'])): ?>
   </div>
   <div class="lb-rule"></div>
 </aside>
-<?php elseif (!empty($args['headline'])): ?>
+<?php /* No sold ad in this slot: only our own house ads have a fallback. A
+         sponsor placeholder (an advertiser's name with made-up offers and a "#"
+         link) must never render as if it were a real ad (QA R8/R24). */
+      elseif (!empty($args['headline']) && $args['kind'] === 'house'): ?>
 <aside class="leaderboard-ad lb-<?php echo esc_attr($args['kind']); ?>" aria-label="Advertisement">
   <div class="lb-rule"></div>
   <div class="lb-inner">

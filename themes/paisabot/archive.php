@@ -20,7 +20,7 @@
       <?php elseif (is_author()): ?>
         <div class="arc-kicker">Author</div>
         <h1 class="arc-title"><?php the_author(); ?></h1>
-        <?php $bio = get_the_author_meta('description'); if ($bio): ?>
+        <?php $bio = pb_author_bio((int) get_queried_object_id()); if ($bio): ?>
         <p class="arc-desc"><?php echo esc_html($bio); ?></p>
         <?php endif; ?>
 
@@ -42,14 +42,12 @@
 
     <div class="news-rows">
       <?php while (have_posts()): the_post(); ?>
-      <article <?php post_class('news-row'); ?>>
+      <article <?php post_class(has_post_thumbnail() ? 'news-row' : 'news-row is-text'); ?>>
+        <?php if (has_post_thumbnail()): ?>
         <a href="<?php the_permalink(); ?>" class="news-row-img" tabindex="-1" aria-hidden="true">
-          <?php if (has_post_thumbnail()):
-            the_post_thumbnail('aiv-thumb', ['alt' => '', 'loading' => 'lazy']);
-          else: ?>
-            <div class="news-row-img-ph"><?php echo aiv_icon('newspaper'); ?></div>
-          <?php endif; ?>
+          <?php the_post_thumbnail('aiv-thumb', ['alt' => '', 'loading' => 'lazy']); ?>
         </a>
+        <?php endif; ?>
         <div class="news-row-body">
           <?php aiv_cat(); ?>
           <h2 class="news-row-title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>

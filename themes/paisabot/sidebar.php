@@ -2,17 +2,17 @@
 
   <!-- Trending / Most Recent -->
   <section class="widget widget-trending">
-    <div class="widget-hd"><?php echo aiv_icon('i-trend-up'); ?> Trending Now</div>
+    <div class="widget-hd"><?php echo aiv_icon('i-trend-up'); ?> Latest</div>
     <div class="widget-body">
       <?php
-      $trending = get_posts(['numberposts' => 6, 'post_status' => 'publish']);
+      $trending = pb_pick([], 6, ['hours' => PB_FRESH_HOURS, 'mark' => false]) ?: pb_pick([], 6, ['mark' => false]);
       foreach ($trending as $i => $p):
       ?>
       <div class="sidebar-post">
         <span class="sp-num"><?php echo $i + 1; ?></span>
         <div class="sp-body">
           <?php
-          $thumb = get_the_post_thumbnail_url($p->ID, 'aiv-mini');
+          $thumb = has_post_thumbnail($p) ? get_the_post_thumbnail_url($p->ID, 'aiv-thumb') : '';
           if ($thumb): ?>
           <a href="<?php echo esc_url(get_permalink($p->ID)); ?>" class="sp-img">
             <img src="<?php echo esc_url($thumb); ?>" alt="" loading="lazy" width="70" height="53">
@@ -77,12 +77,7 @@
     <div class="widget-hd">Stay Informed</div>
     <div class="widget-body">
       <p>Get the latest economic insights delivered to your inbox.</p>
-      <form class="nl-form" onsubmit="return false;">
-        <input type="email" class="nl-input" placeholder="Your email address" autocomplete="email">
-        <button type="submit" class="nl-btn">
-          Subscribe <?php echo aiv_icon('i-arrow-r'); ?>
-        </button>
-      </form>
+      <a class="nl-btn" href="<?php echo esc_url(home_url('/subscribe/')); ?>">Subscribe <?php echo aiv_icon('i-arrow-r'); ?></a>
     </div>
   </section>
 
