@@ -47,7 +47,7 @@ $mid_cat = $mid ? (get_the_category($mid->ID)[0] ?? null) : null;
       <div class="fp-byline">
         <strong>By <?php echo esc_html(get_the_author_meta('display_name', $top->post_author)); ?></strong>
         <span class="fp-byline-dot"></span>
-        <span><?php echo esc_html(get_the_author_meta('description', $top->post_author) ? wp_trim_words(get_the_author_meta('description', $top->post_author), 4, '') : 'Senior Correspondent'); ?></span>
+        <span><?php echo esc_html(pb_author_role((int) $top->post_author)); ?></span>
         <span class="fp-byline-dot"></span>
         <span><?php echo get_the_date('j M Y', $top); ?> · <?php echo get_the_date('H:i', $top); ?> IST</span>
         <span class="fp-byline-dot"></span>

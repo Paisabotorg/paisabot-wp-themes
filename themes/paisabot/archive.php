@@ -20,7 +20,7 @@
       <?php elseif (is_author()): ?>
         <div class="arc-kicker">Author</div>
         <h1 class="arc-title"><?php the_author(); ?></h1>
-        <?php $bio = get_the_author_meta('description'); if ($bio): ?>
+        <?php $bio = pb_author_bio((int) get_queried_object_id()); if ($bio): ?>
         <p class="arc-desc"><?php echo esc_html($bio); ?></p>
         <?php endif; ?>
 

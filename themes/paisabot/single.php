@@ -16,7 +16,7 @@
         <div class="art-meta">
           <span class="meta-i" itemprop="author" itemscope itemtype="https://schema.org/Person">
             <?php echo aiv_icon('user'); ?>
-            <span itemprop="name"><?php the_author(); ?></span>
+            <a href="<?php echo esc_url(get_author_posts_url(get_the_author_meta('ID'))); ?>" rel="author" itemprop="url"><span itemprop="name"><?php the_author(); ?></span></a>
           </span>
           <span class="meta-i">
             <?php echo aiv_icon('calendar'); ?>
@@ -117,8 +117,8 @@
   <div class="author-box">
     <?php echo get_avatar(get_the_author_meta('email'), 72, '', get_the_author(), ['class' => 'author-avatar']); ?>
     <div class="author-info">
-      <div class="author-name"><?php the_author(); ?></div>
-      <?php $bio = get_the_author_meta('description'); if ($bio): ?>
+      <div class="author-name"><a href="<?php echo esc_url(get_author_posts_url(get_the_author_meta('ID'))); ?>" rel="author"><?php the_author(); ?></a></div>
+      <?php $bio = pb_author_bio((int) get_the_author_meta('ID')); if ($bio): ?>
       <p class="author-bio"><?php echo esc_html($bio); ?></p>
       <?php endif; ?>
     </div>

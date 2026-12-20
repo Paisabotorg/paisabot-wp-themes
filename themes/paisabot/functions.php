@@ -13,6 +13,8 @@ require get_template_directory() . '/inc/seo.php';
 require get_template_directory() . '/inc/pages.php';
 require get_template_directory() . '/inc/numbers.php';
 require get_template_directory() . '/inc/home.php';
+require get_template_directory() . '/inc/time-language.php';
+require get_template_directory() . '/inc/news-seo.php';
 
 /* One-time branding repair: the editions were titled "English"/"Hindi"/…
    which poisoned every <title> and og:site_name. Brand = PaisaBot. */
@@ -466,13 +468,6 @@ function aiv_breaking(): array {
 add_filter('body_class', function($c) {
     $c[] = 'script-' . sanitize_html_class(get_option('aivartha_script', 'latin'));
     return $c;
-});
-
-add_filter('language_attributes', function($out) {
-    $map = ['malayalam'=>'ml', 'hindi'=>'hi', 'telugu'=>'te'];
-    $s   = get_option('aivartha_script', '');
-    if (isset($map[$s])) $out = preg_replace('/lang="[^"]*"/', 'lang="' . $map[$s] . '"', $out);
-    return $out;
 });
 
 add_filter('excerpt_length', fn() => 22, 999);

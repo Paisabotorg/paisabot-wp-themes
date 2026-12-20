@@ -67,8 +67,7 @@ function pb_seo_editions(): array {
 }
 
 function pb_seo_current_lang(): string {
-    $lang = substr(get_locale(), 0, 2);
-    return array_key_exists($lang, pb_seo_editions()) ? $lang : 'en';
+    return pb_current_edition();      // from the host: every edition's WordPress locale is en_US
 }
 
 /* ── Description / canonical / URL helpers ─────────────────────────── */
@@ -144,12 +143,12 @@ function pb_seo_head(): void {
 
     /* Open Graph + Twitter */
     $og_locales = [
-        'en' => 'en_US', 'hi' => 'hi_IN', 'ml' => 'ml_IN', 'te' => 'te_IN',
+        'en' => 'en_IN', 'hi' => 'hi_IN', 'ml' => 'ml_IN', 'te' => 'te_IN',
         'ta' => 'ta_IN', 'mr' => 'mr_IN', 'gu' => 'gu_IN', 'kn' => 'kn_IN',
         'bn' => 'bn_IN', 'or' => 'or_IN',
     ];
     echo '<meta property="og:site_name" content="' . esc_attr(get_bloginfo('name')) . '">' . "\n";
-    echo '<meta property="og:locale" content="' . esc_attr($og_locales[$lang] ?? 'en_US') . '">' . "\n";
+    echo '<meta property="og:locale" content="' . esc_attr($og_locales[$lang] ?? 'en_IN') . '">' . "\n";
     echo '<meta property="og:type" content="' . (is_singular('post') ? 'article' : 'website') . '">' . "\n";
     echo '<meta property="og:title" content="' . $title . '">' . "\n";
     if ($desc) echo '<meta property="og:description" content="' . $desc . '">' . "\n";
@@ -190,7 +189,7 @@ function pb_seo_head(): void {
                     '@type'     => 'WebSite',
                     'name'      => get_bloginfo('name'),
                     'url'       => home_url('/'),
-                    'inLanguage'=> $og_locales[$lang] ?? 'en_US',
+                    'inLanguage'=> $lang . '-IN',
                     'publisher' => ['@id' => 'https://www.paisabot.com/#org'],
                     'potentialAction' => [
                         '@type'       => 'SearchAction',
@@ -222,6 +221,7 @@ add_filter('robots_txt', function ($output) {
     if (strpos($output, 'Sitemap:') === false) {
         $output .= "\nSitemap: " . home_url('/wp-sitemap.xml') . "\n";
     }
+    $output .= 'Sitemap: ' . home_url('/news-sitemap.xml') . "\n";
     return $output;
 }, 20);
 
