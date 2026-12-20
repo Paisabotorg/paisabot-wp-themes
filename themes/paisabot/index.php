@@ -15,15 +15,8 @@ if (is_home() && !is_paged() && !$pb_news):
     get_template_part('template-parts/markets-pulse');
 
     // Wide sponsor ad — between Markets Pulse and The Briefing
-    get_template_part('template-parts/ads/sponsor-leaderboard', null, [
-      'slot'     => 'ad-leaderboard-pulse',
-      'sponsor'  => 'HDFC Securities',
-      'headline' => 'Trade Equity, F&O & Commodity — all on one screen.',
-      'body'     => '₹0 brokerage on intraday equity. Free research reports. SEBI-registered since 2000.',
-      'cta'      => 'Open account',
-      'cta_url'  => '#',
-      'kind'     => 'sponsor',
-    ]);
+    // Renders only when an ad is placed in the "ad-leaderboard-pulse" widget area.
+    get_template_part('template-parts/ads/sponsor-leaderboard', null, ['slot' => 'ad-leaderboard-pulse', 'kind' => 'sponsor']);
 
     get_template_part('template-parts/briefing');
     get_template_part('template-parts/banking-band');
@@ -35,7 +28,7 @@ if (is_home() && !is_paged() && !$pb_news):
       'slot'     => 'ad-leaderboard-voices-top',
       'sponsor'  => 'PaisaBot Daily Brief',
       'headline' => "The day's markets — read in three minutes, every morning.",
-      'body'     => 'Sent at 7am IST. Written by the same desk that publishes paisabot.com. 128,000 readers.',
+      'body'     => 'Sent at 7am IST. Written by the same desk that publishes paisabot.com.',
       'cta'      => 'Subscribe free',
       'cta_url'  => home_url('/subscribe'),
       'kind'     => 'house',
@@ -44,15 +37,8 @@ if (is_home() && !is_paged() && !$pb_news):
     get_template_part('template-parts/voices-band');
 
     // Wide sponsor ad — below Voices
-    get_template_part('template-parts/ads/sponsor-leaderboard', null, [
-      'slot'     => 'ad-leaderboard-voices',
-      'sponsor'  => 'Bajaj Allianz Life Insurance',
-      'headline' => 'Build a ₹1 Crore corpus — start with ₹2,500 a month.',
-      'body'     => "Tax-free returns under Sec 10(10D). Long-term wealth creation backed by India's largest private insurer. Trusted by 8 crore Indians.",
-      'cta'      => 'Check your plan',
-      'cta_url'  => '#',
-      'kind'     => 'sponsor',
-    ]);
+    // Renders only when an ad is placed in the "ad-leaderboard-voices" widget area.
+    get_template_part('template-parts/ads/sponsor-leaderboard', null, ['slot' => 'ad-leaderboard-voices', 'kind' => 'sponsor']);
 
     get_template_part('template-parts/global-band');
 
@@ -83,12 +69,12 @@ else:
         <?php if (have_posts()): ?>
         <div class="news-rows">
           <?php while (have_posts()): the_post(); ?>
-          <article <?php post_class('news-row'); ?>>
+          <article <?php post_class(has_post_thumbnail() ? 'news-row' : 'news-row is-text'); ?>>
+            <?php if (has_post_thumbnail()): ?>
             <a href="<?php the_permalink(); ?>" class="news-row-img" tabindex="-1" aria-hidden="true">
-              <?php if (has_post_thumbnail()):
-                the_post_thumbnail('aiv-thumb', ['alt'=>'','loading'=>'lazy']);
-              endif; ?>
+              <?php the_post_thumbnail('aiv-thumb', ['alt' => '', 'loading' => 'lazy']); ?>
             </a>
+            <?php endif; ?>
             <div class="news-row-body">
               <?php aiv_cat(); ?>
               <h3 class="news-row-title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>

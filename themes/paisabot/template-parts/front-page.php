@@ -18,31 +18,27 @@ $mid_cat = $mid ? (get_the_category($mid->ID)[0] ?? null) : null;
       The Front Page
       <em>— <?php echo wp_date('l, d F Y'); ?></em>
     </span>
-    <span class="right">UPDATED <?php echo wp_date('H:i'); ?> IST · LIVE</span>
+    <?php /* The time of the newest story, in IST: not the time the page was
+             rendered (which, cached, could be hours old) and no "LIVE". */
+          $pb_latest = get_posts(['numberposts' => 1, 'post_status' => 'publish', 'orderby' => 'modified']);
+          if ($pb_latest): ?>
+    <span class="right">UPDATED <?php echo esc_html(wp_date('d M H:i', get_post_modified_time('U', true, $pb_latest[0]), new DateTimeZone('Asia/Kolkata'))); ?> IST</span>
+    <?php endif; ?>
   </div>
 
   <div class="front-page-grid">
 
     <!-- LEAD -->
-    <a class="fp-lead" href="<?php echo esc_url(get_permalink($top)); ?>">
+    <a class="fp-lead<?php echo has_post_thumbnail($top) ? '' : ' is-text'; ?>" href="<?php echo esc_url(get_permalink($top)); ?>">
+      <?php if (has_post_thumbnail($top)): ?>
       <div class="fp-image">
-        <?php if (has_post_thumbnail($top)):
-          // LCP element: eager + high priority, never lazy.
-          echo get_the_post_thumbnail($top, 'aiv-hero', [
-            'alt' => get_the_title($top), 'loading' => 'eager',
-            'fetchpriority' => 'high', 'decoding' => 'async',
-          ]);
-        else: ?>
-          <div class="card-img-placeholder">
-            <svg viewBox="0 0 40 40" width="60" height="60" style="opacity:.2">
-              <rect x="7"  y="22" width="5"  height="12" rx="2" fill="#fff"/>
-              <rect x="14" y="15" width="5"  height="19" rx="2" fill="#fff" opacity=".75"/>
-              <rect x="21" y="9"  width="5"  height="25" rx="2" fill="#fff" opacity=".5"/>
-              <rect x="28" y="5"  width="5"  height="29" rx="2" fill="#fff" opacity=".3"/>
-            </svg>
-          </div>
-        <?php endif; ?>
+        <?php // LCP element: eager + high priority, never lazy.
+        echo get_the_post_thumbnail($top, 'aiv-hero', [
+          'alt' => get_the_title($top), 'loading' => 'eager',
+          'fetchpriority' => 'high', 'decoding' => 'async',
+        ]); ?>
       </div>
+      <?php endif; ?>
       <?php if ($top_cat): ?>
         <span class="fp-cat" style="color: var(--cat-<?php echo esc_attr($top_cat->slug); ?>, var(--amber-3))"><?php echo esc_html($top_cat->name); ?> · Lead Story</span>
       <?php endif; ?>
@@ -51,7 +47,7 @@ $mid_cat = $mid ? (get_the_category($mid->ID)[0] ?? null) : null;
       <div class="fp-byline">
         <strong>By <?php echo esc_html(get_the_author_meta('display_name', $top->post_author)); ?></strong>
         <span class="fp-byline-dot"></span>
-        <span><?php echo esc_html(get_the_author_meta('description', $top->post_author) ? wp_trim_words(get_the_author_meta('description', $top->post_author), 4, '') : 'Senior Correspondent'); ?></span>
+        <span><?php echo esc_html(pb_author_role((int) $top->post_author)); ?></span>
         <span class="fp-byline-dot"></span>
         <span><?php echo get_the_date('j M Y', $top); ?> · <?php echo get_the_date('H:i', $top); ?> IST</span>
         <span class="fp-byline-dot"></span>
@@ -61,12 +57,10 @@ $mid_cat = $mid ? (get_the_category($mid->ID)[0] ?? null) : null;
 
     <!-- MID -->
     <?php if ($mid): ?>
-    <a class="fp-mid" href="<?php echo esc_url(get_permalink($mid)); ?>">
-      <div class="fp-image-sm">
-        <?php if (has_post_thumbnail($mid)):
-          echo get_the_post_thumbnail($mid, 'aiv-mid', ['alt' => get_the_title($mid)]);
-        endif; ?>
-      </div>
+    <a class="fp-mid<?php echo has_post_thumbnail($mid) ? '' : ' is-text'; ?>" href="<?php echo esc_url(get_permalink($mid)); ?>">
+      <?php if (has_post_thumbnail($mid)): ?>
+      <div class="fp-image-sm"><?php echo get_the_post_thumbnail($mid, 'aiv-mid', ['alt' => get_the_title($mid)]); ?></div>
+      <?php endif; ?>
       <?php if ($mid_cat): ?>
         <span class="fp-cat" style="color: var(--cat-<?php echo esc_attr($mid_cat->slug); ?>, var(--cat-markets))"><?php echo esc_html($mid_cat->name); ?></span>
       <?php endif; ?>

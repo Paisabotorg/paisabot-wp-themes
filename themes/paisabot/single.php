@@ -16,7 +16,7 @@
         <div class="art-meta">
           <span class="meta-i" itemprop="author" itemscope itemtype="https://schema.org/Person">
             <?php echo aiv_icon('user'); ?>
-            <span itemprop="name"><?php the_author(); ?></span>
+            <a href="<?php echo esc_url(get_author_posts_url(get_the_author_meta('ID'))); ?>" rel="author" itemprop="url"><span itemprop="name"><?php the_author(); ?></span></a>
           </span>
           <span class="meta-i">
             <?php echo aiv_icon('calendar'); ?>
@@ -117,8 +117,8 @@
   <div class="author-box">
     <?php echo get_avatar(get_the_author_meta('email'), 72, '', get_the_author(), ['class' => 'author-avatar']); ?>
     <div class="author-info">
-      <div class="author-name"><?php the_author(); ?></div>
-      <?php $bio = get_the_author_meta('description'); if ($bio): ?>
+      <div class="author-name"><a href="<?php echo esc_url(get_author_posts_url(get_the_author_meta('ID'))); ?>" rel="author"><?php the_author(); ?></a></div>
+      <?php $bio = pb_author_bio((int) get_the_author_meta('ID')); if ($bio): ?>
       <p class="author-bio"><?php echo esc_html($bio); ?></p>
       <?php endif; ?>
     </div>
@@ -166,11 +166,11 @@ if ($related->have_posts()):
   <div class="card-strip">
     <?php while ($related->have_posts()): $related->the_post(); ?>
     <article <?php post_class('post-card'); ?>>
+      <?php if (has_post_thumbnail()): ?>
       <a href="<?php the_permalink(); ?>" class="card-img" tabindex="-1" aria-hidden="true">
-        <?php if (has_post_thumbnail()):
-          the_post_thumbnail('aiv-card', ['alt' => get_the_title(), 'loading' => 'lazy']);
-        else: echo aiv_placeholder(); endif; ?>
+        <?php the_post_thumbnail('aiv-card', ['alt' => get_the_title(), 'loading' => 'lazy']); ?>
       </a>
+      <?php endif; ?>
       <div class="card-body">
         <?php aiv_cat(); ?>
         <h3 class="card-title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>

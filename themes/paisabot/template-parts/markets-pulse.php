@@ -1,3 +1,4 @@
+<?php if (!aiv_heatmap_data() && !aiv_pulse_indices()) return; // no data: no empty box ?>
 <?php
 $hm      = aiv_heatmap_data();
 $idx     = aiv_pulse_indices();
@@ -5,39 +6,52 @@ $stocks  = aiv_stock_list();
 $sa_page  = 'https://analyse.paisabot.com';
 $from_url = home_url();
 
-// Color mapping for cells
-$cell_color = function ($pct) {
-    $v = floatval(str_replace(['%', '+'], '', $pct));
-    if ($v >=  2)   return '#0E5C36';
-    if ($v >=  1)   return '#1A7A4A';
-    if ($v >=  0.3) return '#3FA268';
-    if ($v >=  0)   return '#7BC09A';
-    if ($v >= -0.5) return '#E68A82';
-    if ($v >= -1)   return '#D45A4A';
-    return '#A82A20';
-};
+$hm_periods = ['1d' => '1D', '5d' => '5D', '1m' => '1M', '1y' => '1Y'];
+// A tab is offered only if at least one sector has a figure for it.
+$hm_periods = array_filter($hm_periods, function ($k) use ($hm) {
+    foreach ($hm as $c) if (isset($c['periods'][$k]) && $c['periods'][$k] !== null) return true;
+    return false;
+}, ARRAY_FILTER_USE_KEY);
+$hm_badge = $hm ? [$hm[0]['status'] ?? '', $hm[0]['label'] ?? ''] : ['', ''];
+$hm_asof  = $hm[0]['asof'] ?? '';
 ?>
 <section class="pulse-band">
   <div class="pulse-hd">
     <div class="pulse-hd-left">
-      <span class="live-tag"><span class="dot"></span>LIVE</span>
+      <?php if ($hm_badge[0] === 'live'): ?>
+        <span class="live-tag"><span class="dot"></span>LIVE</span>
+      <?php elseif ($hm_badge[0]): ?>
+        <span class="live-tag pb-<?php echo esc_attr($hm_badge[0]); ?>"><?php echo esc_html($hm_badge[0] === 'closed' ? 'Close' : $hm_badge[1]); ?></span>
+      <?php endif; ?>
       <h2>Markets Pulse · Sector Heatmap</h2>
+      <?php if ($hm_asof): ?><span class="pb-asof"><?php echo esc_html($hm_asof); ?></span><?php endif; ?>
     </div>
-    <div class="pulse-tabs">
-      <?php foreach (['1d','5d','1m','6m','1y'] as $i => $t): ?>
-        <button class="<?php echo $i === 0 ? 'active' : ''; ?>"><?php echo strtoupper($t); ?></button>
-      <?php endforeach; ?>
+    <?php if (count($hm_periods) > 1): ?>
+    <div class="pulse-tabs" role="tablist" aria-label="Period">
+      <?php $first = true; foreach ($hm_periods as $k => $t): ?>
+        <button type="button" role="tab" data-period="<?php echo esc_attr($k); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" class="<?php echo $first ? 'active' : ''; ?>"><?php echo esc_html($t); ?></button>
+      <?php $first = false; endforeach; ?>
     </div>
+    <?php endif; ?>
   </div>
   <div class="pulse-body">
     <div>
-      <div class="heatmap">
-        <?php foreach ($hm as $c): ?>
-        <div class="heatmap-cell<?php echo !empty($c['large']) ? ' lg' : ''; ?>"
-             style="background: <?php echo esc_attr($cell_color($c['pct'])); ?>">
+      <div class="heatmap" id="pb-heatmap">
+        <?php foreach ($hm as $c):
+          $per = $c['periods'] ?? ['1d' => (float) str_replace(['%', '+', '−'], ['', '', '-'], $c['pct'])];
+          $data = '';
+          foreach ($hm_periods as $k => $_) {
+            $v = $per[$k] ?? null;
+            $data .= ' data-pct-' . $k . '="' . esc_attr(pb_hm_fmt($v === null ? null : (float) $v)) . '"'
+                   . ' data-bg-' . $k . '="' . esc_attr(pb_hm_color($v === null ? null : (float) $v)) . '"';
+          }
+          $v1 = isset($per['1d']) ? (float) $per['1d'] : null;
+        ?>
+        <div class="heatmap-cell<?php echo !empty($c['large']) ? ' lg' : ''; ?>"<?php echo $data; ?>
+             style="background: <?php echo esc_attr(pb_hm_color($v1)); ?>">
           <span class="hm-name"><?php echo esc_html($c['name']); ?></span>
           <div>
-            <div class="hm-pct"><?php echo esc_html($c['pct']); ?></div>
+            <div class="hm-pct"><?php echo esc_html(pb_hm_fmt($v1)); ?></div>
             <?php if (!empty($c['large']) && !empty($c['sub'])): ?>
             <div class="hm-sub"><?php echo esc_html($c['sub']); ?></div>
             <?php endif; ?>
@@ -45,6 +59,11 @@ $cell_color = function ($pct) {
         </div>
         <?php endforeach; ?>
       </div>
+      <ul class="hm-legend" aria-label="Colour scale">
+        <?php foreach (pb_hm_scale() as [$col, $txt]): ?>
+          <li><span style="background:<?php echo esc_attr($col); ?>"></span><?php echo esc_html($txt); ?></li>
+        <?php endforeach; ?>
+      </ul>
     </div>
 
     <div class="pulse-side">
@@ -59,6 +78,7 @@ $cell_color = function ($pct) {
           <span class="pulse-index-chg <?php echo $m['up'] ? 'up' : 'down'; ?>">
             <?php echo $m['up'] ? '▲' : '▼'; ?> <?php echo esc_html($m['chg']); ?>
           </span>
+          <?php if (!empty($m['asof'])): ?><span class="pb-asof pulse-index-asof"><?php echo esc_html($m['asof']); ?></span><?php endif; ?>
         </div>
         <?php endforeach; ?>
       </div>
@@ -66,6 +86,7 @@ $cell_color = function ($pct) {
   </div>
 
   <!-- ▸ STOCK PANELS WITH ANALYSE BUTTONS -->
+  <?php if ($stocks): ?>
   <div class="pulse-stocks">
     <div class="pulse-stocks-hd">
       <h3>Top Stocks</h3>
@@ -95,4 +116,26 @@ $cell_color = function ($pct) {
       <?php endforeach; ?>
     </div>
   </div>
+  <?php endif; ?>
 </section>
+
+<?php if (count($hm_periods) > 1): ?>
+<script>
+/* Heatmap period tabs (QA R9): swap each cell's % and colour. */
+(function () {
+  var tabs = document.querySelectorAll('.pulse-tabs [data-period]');
+  var cells = document.querySelectorAll('#pb-heatmap .heatmap-cell');
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-period');
+      tabs.forEach(function (t) { var on = t === b; t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      cells.forEach(function (c) {
+        var p = c.querySelector('.hm-pct');
+        if (p) p.textContent = c.getAttribute('data-pct-' + k) || '—';
+        c.style.background = c.getAttribute('data-bg-' + k) || '#4B5563';
+      });
+    });
+  });
+})();
+</script>
+<?php endif; ?>
