@@ -12,7 +12,7 @@
 
         <div class="footer-logo-block">
           <span class="footer-logo-name"><span class="paisa-pill">Paisa</span><em>Bot</em></span>
-          <p class="footer-desc"><?php echo esc_html(get_bloginfo('description') ?: 'Trusted economic and financial news in your language, powered by AI translation and an editorial team of veteran journalists.'); ?></p>
+          <p class="footer-desc"><?php echo esc_html(get_bloginfo('description') ?: 'Trusted economic and financial news in your language, written and translated with AI from named sources.'); ?></p>
           <div class="footer-socials">
             <a href="<?php bloginfo('rss2_url'); ?>" aria-label="RSS Feed"><?php echo aiv_icon('i-rss'); ?></a>
           </div>
@@ -24,11 +24,11 @@
             <a href="https://markets.paisabot.com"><?php echo aiv_icon('i-arrow-r'); ?> Markets</a>
             <a href="https://analyse.paisabot.com"><?php echo aiv_icon('i-arrow-r'); ?> Stocks</a>
             <?php
-            foreach (['Policy','Banking','Economy','Global','Foreign Policy','Technology','Opinion'] as $name):
-              $cat = get_category_by_slug(sanitize_title($name));
-              $url = $cat ? get_category_link($cat->term_id) : home_url('/category/' . sanitize_title($name));
+            foreach (pb_menu_sections(['policy' => 'Policy', 'banking' => 'Banking', 'economy' => 'Economy', 'global' => 'Global',
+                'global-markets' => 'Global Markets', 'personal-finance' => 'Personal Finance', 'foreign-policy' => 'Foreign Policy',
+                'technology' => 'Technology', 'opinion' => 'Opinion']) as $pb_m):
             ?>
-            <a href="<?php echo esc_url($url); ?>"><?php echo aiv_icon('i-arrow-r'); ?> <?php echo esc_html($name); ?></a>
+            <a href="<?php echo esc_url($pb_m['url']); ?>"><?php echo aiv_icon('i-arrow-r'); ?> <?php echo esc_html($pb_m['label']); ?></a>
             <?php endforeach; ?>
           </nav>
         </div>

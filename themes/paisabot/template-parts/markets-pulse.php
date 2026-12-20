@@ -1,3 +1,4 @@
+<?php if (!aiv_heatmap_data() && !aiv_pulse_indices()) return; // no data: no empty box ?>
 <?php
 $hm      = aiv_heatmap_data();
 $idx     = aiv_pulse_indices();
