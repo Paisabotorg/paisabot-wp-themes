@@ -3,7 +3,11 @@ Theme Name: PaisaBot
 Theme URI: https://paisabot.com
 Author: PaisaBot Editorial
 Description: PaisaBot v4.1.0 — broadsheet editorial theme for paisabot.com. Tagline "Economic Intelligence". Paisa-coin logo lockup, full-bleed sponsor leaderboards above Briefing and around Voices, mobile-first responsive across 480/768/1024/1280 breakpoints, refined ad-zone widget areas. Serves English (latin) and Indic editions.
-Version: 4.3.7
+<<<<<<< HEAD
+Version: 4.3.9
+=======
+Version: 4.3.9
+>>>>>>> origin/fix/r8-no-literal-figures
 Requires at least: 6.0
 Requires PHP: 8.0
 License: GNU General Public License v2 or later
@@ -4154,6 +4158,7 @@ body.category-markets .site-body {
   .nav-list a { padding-left: 5px; padding-right: 5px; font-size: 12px; letter-spacing: 0; }
 }
 
+<<<<<<< HEAD
 /* Built-in pages + newsletter form (inc/pages.php) */
 .pb-hp { position:absolute !important; left:-9999px !important; width:1px; height:1px; overflow:hidden; }
 .pb-consent { display:flex; gap:8px; align-items:flex-start; font-size:13px; line-height:1.45; margin:10px 0; }
@@ -4176,3 +4181,7 @@ body.category-markets .site-body {
 .hm-legend { display:flex; flex-wrap:wrap; gap:6px 12px; list-style:none; margin:10px 0 0; padding:0; font-size:11px; color:#475467; }
 .hm-legend li { display:inline-flex; align-items:center; gap:5px; }
 .hm-legend span { width:12px; height:12px; border-radius:2px; display:inline-block; }
+=======
+/* By the Numbers: source and date under each figure (QA R8) */
+.numbers-src { font-size:11px; color:#667085; margin-top:2px; }
+>>>>>>> origin/fix/r8-no-literal-figures

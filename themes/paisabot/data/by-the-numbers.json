@@ -1,0 +1,4 @@
+{
+  "_readme": "Homepage 'By the Numbers' card (QA R8). One row per official figure. Required: label, figure, as_of (YYYY-MM-DD, the release date), next_release (YYYY-MM-DD; the row is hidden from that day on until it is updated), source (who published it). Optional: unit, accent (up|down|''), label_<lang> (e.g. label_hi) for the edition's language. Only figures from an official release; nothing estimated.",
+  "rows": []
+}

@@ -15,15 +15,8 @@ if (is_home() && !is_paged() && !$pb_news):
     get_template_part('template-parts/markets-pulse');
 
     // Wide sponsor ad — between Markets Pulse and The Briefing
-    get_template_part('template-parts/ads/sponsor-leaderboard', null, [
-      'slot'     => 'ad-leaderboard-pulse',
-      'sponsor'  => 'HDFC Securities',
-      'headline' => 'Trade Equity, F&O & Commodity — all on one screen.',
-      'body'     => '₹0 brokerage on intraday equity. Free research reports. SEBI-registered since 2000.',
-      'cta'      => 'Open account',
-      'cta_url'  => '#',
-      'kind'     => 'sponsor',
-    ]);
+    // Renders only when an ad is placed in the "ad-leaderboard-pulse" widget area.
+    get_template_part('template-parts/ads/sponsor-leaderboard', null, ['slot' => 'ad-leaderboard-pulse', 'kind' => 'sponsor']);
 
     get_template_part('template-parts/briefing');
     get_template_part('template-parts/banking-band');
@@ -44,15 +37,8 @@ if (is_home() && !is_paged() && !$pb_news):
     get_template_part('template-parts/voices-band');
 
     // Wide sponsor ad — below Voices
-    get_template_part('template-parts/ads/sponsor-leaderboard', null, [
-      'slot'     => 'ad-leaderboard-voices',
-      'sponsor'  => 'Bajaj Allianz Life Insurance',
-      'headline' => 'Build a ₹1 Crore corpus — start with ₹2,500 a month.',
-      'body'     => "Tax-free returns under Sec 10(10D). Long-term wealth creation backed by India's largest private insurer. Trusted by 8 crore Indians.",
-      'cta'      => 'Check your plan',
-      'cta_url'  => '#',
-      'kind'     => 'sponsor',
-    ]);
+    // Renders only when an ad is placed in the "ad-leaderboard-voices" widget area.
+    get_template_part('template-parts/ads/sponsor-leaderboard', null, ['slot' => 'ad-leaderboard-voices', 'kind' => 'sponsor']);
 
     get_template_part('template-parts/global-band');
 
