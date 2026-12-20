@@ -42,15 +42,17 @@
 </div>
 
 <!-- ▸ MARKET TICKER -->
-<div class="market-strip" aria-label="Live market data" role="region">
+<?php $pb_strip = aiv_market_items(); ?>
+<div class="market-strip" aria-label="Market data" role="region">
   <div class="market-label">
     <?php echo aiv_icon('i-trend-up'); ?> Markets
+    <?php if (!empty($pb_strip[0]['asof'])): ?><span class="strip-asof"><?php echo esc_html($pb_strip[0]['asof']); ?></span><?php endif; ?>
   </div>
   <div class="ticker-track">
     <div class="ticker-inner">
-      <?php foreach (array_merge(aiv_market_items(), aiv_market_items()) as $m): ?>
+      <?php foreach (array_merge($pb_strip, $pb_strip) as $m): ?>
       <div class="ticker-item">
-        <span class="t-name"><?php echo esc_html($m['n']); ?></span>
+        <span class="t-name"<?php if (!empty($m['asof'])) echo ' title="' . esc_attr($m['asof']) . '"'; ?>><?php echo esc_html($m['n']); ?></span>
         <span class="<?php echo $m['up'] ? 't-up' : 't-dn'; ?>">
           <?php echo aiv_icon($m['up'] ? 'i-trend-up' : 'i-trend-dn'); ?>
           <?php echo esc_html($m['c']); ?>

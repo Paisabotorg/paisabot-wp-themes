@@ -3,7 +3,7 @@ Theme Name: PaisaBot
 Theme URI: https://paisabot.com
 Author: PaisaBot Editorial
 Description: PaisaBot v4.1.0 — broadsheet editorial theme for paisabot.com. Tagline "Economic Intelligence". Paisa-coin logo lockup, full-bleed sponsor leaderboards above Briefing and around Voices, mobile-first responsive across 480/768/1024/1280 breakpoints, refined ad-zone widget areas. Serves English (latin) and Indic editions.
-Version: 4.3.6
+Version: 4.3.7
 Requires at least: 6.0
 Requires PHP: 8.0
 License: GNU General Public License v2 or later
@@ -4166,3 +4166,13 @@ body.category-markets .site-body {
 .pb-updated { color:#667085; font-size:13px; margin-top:24px; }
 .footer-editions { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; }
 .footer-editions a { color:var(--amber-2); font-weight:600; }
+/* As-of labels on market figures (QA R5/R15) and heatmap scale (R9) */
+.pb-asof { font-size:11px; font-weight:600; color:#6b7280; margin-left:8px; letter-spacing:.02em; text-transform:none; white-space:nowrap; }
+.pulse-band .pb-asof { color:rgba(255,255,255,.6); }
+.pulse-index-asof { display:block; margin:2px 0 0; font-weight:500; }
+.strip-asof { margin-left:6px; font-size:10px; font-weight:500; opacity:.75; white-space:nowrap; }
+.live-tag.pb-closed, .live-tag.pb-delayed { background:#6b7280; }
+.pulse-hd .pulse-tabs button { min-height:32px; min-width:40px; }
+.hm-legend { display:flex; flex-wrap:wrap; gap:6px 12px; list-style:none; margin:10px 0 0; padding:0; font-size:11px; color:#475467; }
+.hm-legend li { display:inline-flex; align-items:center; gap:5px; }
+.hm-legend span { width:12px; height:12px; border-radius:2px; display:inline-block; }
