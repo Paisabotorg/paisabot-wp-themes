@@ -2,26 +2,13 @@
 /**
  * Edition (language) switcher — the same 10 editions on every site.
  *
- * On an article it links to the same story in the other language when the
- * pipeline has published it there (the article's _pb_hreflang map); otherwise
- * to that edition's front page. $args['variant'] = 'header' | 'drawer'.
+ * On an article it links to the same story in the other language, elsewhere to
+ * that edition's front page (inc/story-links.php). $args['variant'] = 'header' | 'drawer'.
  */
 $variant  = $args['variant'] ?? 'header';
 $editions = pb_editions();
 $current  = pb_current_edition();
-$targets  = [];
-foreach ($editions as $code => $e) $targets[$code] = $e['home'] . '/';
-if (is_singular('post')) {
-    $map = get_post_meta(get_the_ID(), '_pb_hreflang', true);
-    $map = is_string($map) ? json_decode($map, true) : $map;
-    if (is_array($map)) {
-        foreach ($map as $code => $href) {
-            if (isset($targets[$code]) && preg_match('#^https://([a-z]+\.)?paisabot\.com/#', (string)$href)) {
-                $targets[$code] = $href;
-            }
-        }
-    }
-}
+$targets  = pb_language_targets();
 $cur = $editions[$current];
 ?>
 <?php if ($variant === 'drawer'): ?>

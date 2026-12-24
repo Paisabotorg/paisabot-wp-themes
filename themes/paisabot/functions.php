@@ -13,6 +13,7 @@ require get_template_directory() . '/inc/seo.php';
 require get_template_directory() . '/inc/pages.php';
 require get_template_directory() . '/inc/numbers.php';
 require get_template_directory() . '/inc/home.php';
+require get_template_directory() . '/inc/story-links.php';
 require get_template_directory() . '/inc/time-language.php';
 require get_template_directory() . '/inc/news-seo.php';
 

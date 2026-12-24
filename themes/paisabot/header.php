@@ -30,8 +30,8 @@
     </div>
     <div class="topbar-right">
       <nav class="topbar-langs" aria-label="Editions">
-        <?php foreach (pb_editions() as $pb_code => $pb_e): ?>
-          <a class="lang-pill<?php echo $pb_code === pb_current_edition() ? ' active' : ''; ?>" href="<?php echo esc_url($pb_e['home'] . '/'); ?>" lang="<?php echo esc_attr($pb_code); ?>" title="<?php echo esc_attr($pb_e['english']); ?>"><?php echo esc_html($pb_e['native']); ?></a>
+        <?php $pb_to = pb_language_targets(); foreach (pb_editions() as $pb_code => $pb_e): ?>
+          <a class="lang-pill<?php echo $pb_code === pb_current_edition() ? ' active' : ''; ?>" href="<?php echo esc_url($pb_to[$pb_code]); ?>" lang="<?php echo esc_attr($pb_code); ?>" title="<?php echo esc_attr($pb_e['english']); ?>"><?php echo esc_html($pb_e['native']); ?></a>
         <?php endforeach; ?>
       </nav>
       <div class="topbar-social">
