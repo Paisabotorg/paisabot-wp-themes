@@ -47,6 +47,7 @@
           <nav class="footer-links">
             <a href="<?php echo esc_url(home_url('/about')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> About PaisaBot</a>
             <a href="<?php echo esc_url(home_url('/editorial-policy')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Editorial Policy</a>
+            <a href="<?php echo esc_url(home_url('/corrections/')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Corrections</a>
             <a href="<?php echo esc_url(home_url('/contact')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Contact</a>
             <a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Privacy Policy</a>
             <a href="<?php echo esc_url(home_url('/terms/')); ?>"><?php echo aiv_icon('i-arrow-r'); ?> Terms of Use</a>

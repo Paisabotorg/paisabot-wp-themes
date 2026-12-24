@@ -16,6 +16,9 @@
    },
    {
     "p": "PaisaBot does not give investment advice. Please read our Disclaimer."
+   },
+   {
+    "company": true
    }
   ]
  },
@@ -65,6 +68,9 @@
    },
    {
     "p": "For questions about your personal data, see our Privacy Policy."
+   },
+   {
+    "grievance": true
    }
   ]
  },
@@ -201,5 +207,17 @@
   "subscribed": "Thank you. Your email is on The Brief list.",
   "subscribe_error": "Please enter a valid email address.",
   "consent": "I agree to receive The Brief by email. I have read the Privacy Policy."
+ },
+ "corrections": {
+  "title": "Corrections",
+  "blocks": [
+   {
+    "p": "These are the stories we have corrected, newest first. Each entry says what was wrong and what is right. To report a mistake, write to us."
+   },
+   {
+    "corrections": true
+   }
+  ],
+  "email": "editorial@paisabot.com"
  }
 }

@@ -4199,3 +4199,6 @@ body.category-markets .site-body {
 
 /* live-data.js hides a figure nobody updates; these rows set their own display */
 [data-pb-row][hidden], [data-pb-sector][hidden], [data-pb-stock][hidden], [data-pb][hidden] { display: none !important; }
+.pb-company { display:grid; grid-template-columns:max-content 1fr; gap:6px 18px; margin:16px 0; }
+.pb-company dt { font-weight:700; }
+.pb-company dd { margin:0; }
