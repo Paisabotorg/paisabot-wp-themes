@@ -49,3 +49,29 @@ add_action('template_redirect', function () {
     wp_safe_redirect($post ? get_permalink($post) : home_url('/'), 302);
     exit;
 }, 0);
+
+/* ── "-2" addresses ──────────────────────────────────────────────────────
+   The publisher sometimes sent a story twice and WordPress gave the second copy a "-2" address
+   (…-record-date and …-record-date-2). The copy now leads to the first one. */
+const PB_COPY_WINDOW = 3 * 86400;
+
+/** The address a copy was made from, or '' ("…-top-10" and "…-phase-2" are only copies if that post exists). */
+function pb_copied_from(string $slug): string {
+    return preg_match('/^(.+)-[2-9]$/', $slug, $m) ? $m[1] : '';
+}
+
+function pb_first_copy(WP_Post $p): ?WP_Post {
+    $base  = pb_copied_from($p->post_name);
+    $first = $base !== '' ? pb_post_by_address($base) : null;
+    if (!$first || $first->ID === $p->ID) return null;
+    return abs((int) get_post_time('U', true, $p) - (int) get_post_time('U', true, $first)) <= PB_COPY_WINDOW ? $first : null;
+}
+
+add_action('template_redirect', function () {
+    if (!is_singular('post') || is_preview()) return;
+    $first = pb_first_copy(get_queried_object());
+    if ($first) {
+        wp_safe_redirect(get_permalink($first), 301);
+        exit;
+    }
+}, 1);
