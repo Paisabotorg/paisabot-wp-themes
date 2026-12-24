@@ -19,12 +19,12 @@ $hm_asof  = $hm[0]['asof'] ?? '';
   <div class="pulse-hd">
     <div class="pulse-hd-left">
       <?php if ($hm_badge[0] === 'live'): ?>
-        <span class="live-tag"><span class="dot"></span>LIVE</span>
+        <span class="live-tag" data-pb="sector-badge"><span class="dot"></span>LIVE</span>
       <?php elseif ($hm_badge[0]): ?>
-        <span class="live-tag pb-<?php echo esc_attr($hm_badge[0]); ?>"><?php echo esc_html($hm_badge[0] === 'closed' ? 'Close' : $hm_badge[1]); ?></span>
+        <span class="live-tag pb-<?php echo esc_attr($hm_badge[0]); ?>" data-pb="sector-badge"><?php echo esc_html($hm_badge[0] === 'closed' ? 'Close' : $hm_badge[1]); ?></span>
       <?php endif; ?>
       <h2>Markets Pulse · Sector Heatmap</h2>
-      <?php if ($hm_asof): ?><span class="pb-asof"><?php echo esc_html($hm_asof); ?></span><?php endif; ?>
+      <?php if ($hm_asof): ?><span class="pb-asof" data-pb="sector-asof"><?php echo esc_html($hm_asof); ?></span><?php endif; ?>
     </div>
     <?php if (count($hm_periods) > 1): ?>
     <div class="pulse-tabs" role="tablist" aria-label="Period">
@@ -47,13 +47,13 @@ $hm_asof  = $hm[0]['asof'] ?? '';
           }
           $v1 = isset($per['1d']) ? (float) $per['1d'] : null;
         ?>
-        <div class="heatmap-cell<?php echo !empty($c['large']) ? ' lg' : ''; ?>"<?php echo $data; ?>
+        <div class="heatmap-cell<?php echo !empty($c['large']) ? ' lg' : ''; ?>" data-pb-sector="<?php echo esc_attr($c['s'] ?? ''); ?>"<?php echo $data; ?>
              style="background: <?php echo esc_attr(pb_hm_color($v1)); ?>">
           <span class="hm-name"><?php echo esc_html($c['name']); ?></span>
           <div>
-            <div class="hm-pct"><?php echo esc_html(pb_hm_fmt($v1)); ?></div>
+            <div class="hm-pct" data-pb="chg"><?php echo esc_html(pb_hm_fmt($v1)); ?></div>
             <?php if (!empty($c['large']) && !empty($c['sub'])): ?>
-            <div class="hm-sub"><?php echo esc_html($c['sub']); ?></div>
+            <div class="hm-sub" data-pb="sub"><?php echo esc_html($c['sub']); ?></div>
             <?php endif; ?>
           </div>
         </div>
@@ -70,15 +70,15 @@ $hm_asof  = $hm[0]['asof'] ?? '';
       <h3>Key Indices</h3>
       <div class="pulse-indices">
         <?php foreach ($idx as $m): ?>
-        <div class="pulse-index">
+        <div class="pulse-index" data-pb-row="<?php echo esc_attr($m['s'] ?? ''); ?>">
           <div class="pulse-index-left">
             <span class="pulse-index-name"><?php echo esc_html($m['name']); ?></span>
-            <span class="pulse-index-value"><?php echo esc_html($m['value']); ?></span>
+            <span class="pulse-index-value" data-pb="value"><?php echo esc_html($m['value']); ?></span>
           </div>
-          <span class="pulse-index-chg <?php echo $m['up'] ? 'up' : 'down'; ?>">
-            <?php echo $m['up'] ? '▲' : '▼'; ?> <?php echo esc_html($m['chg']); ?>
+          <span class="pulse-index-chg <?php echo $m['up'] ? 'up' : 'down'; ?>" data-pb-dir="up down">
+            <span data-pb="arrow"><?php echo $m['up'] ? '▲' : '▼'; ?></span> <span data-pb="chg"><?php echo esc_html($m['chg']); ?></span>
           </span>
-          <?php if (!empty($m['asof'])): ?><span class="pb-asof pulse-index-asof"><?php echo esc_html($m['asof']); ?></span><?php endif; ?>
+          <?php if (!empty($m['asof'])): ?><span class="pb-asof pulse-index-asof" data-pb="asof"><?php echo esc_html($m['asof']); ?></span><?php endif; ?>
         </div>
         <?php endforeach; ?>
       </div>
@@ -94,19 +94,19 @@ $hm_asof  = $hm[0]['asof'] ?? '';
     </div>
     <div class="pulse-stock-grid">
       <?php foreach ($stocks as $s): ?>
-      <div class="pulse-stock-card">
+      <div class="pulse-stock-card" data-pb-stock>
         <div class="pulse-stock-top">
           <div>
-            <span class="pulse-stock-ticker"><?php echo esc_html($s['ticker']); ?></span>
-            <span class="pulse-stock-name"><?php echo esc_html($s['name']); ?></span>
+            <span class="pulse-stock-ticker" data-pb="ticker"><?php echo esc_html($s['ticker']); ?></span>
+            <span class="pulse-stock-name" data-pb="name"><?php echo esc_html($s['name']); ?></span>
           </div>
-          <span class="pulse-stock-sector"><?php echo esc_html($s['sector']); ?></span>
+          <span class="pulse-stock-sector" data-pb="market"><?php echo esc_html($s['sector']); ?></span>
         </div>
         <div class="pulse-stock-bottom">
           <div class="pulse-stock-price">
-            <span class="pulse-stock-val"><?php echo esc_html($s['price']); ?></span>
-            <span class="pulse-stock-chg <?php echo $s['up'] ? 'up' : 'down'; ?>">
-              <?php echo $s['up'] ? '▲' : '▼'; ?> <?php echo esc_html($s['chg']); ?>
+            <span class="pulse-stock-val" data-pb="value"><?php echo esc_html($s['price']); ?></span>
+            <span class="pulse-stock-chg <?php echo $s['up'] ? 'up' : 'down'; ?>" data-pb-dir="up down">
+              <span data-pb="arrow"><?php echo $s['up'] ? '▲' : '▼'; ?></span> <span data-pb="chg"><?php echo esc_html($s['chg']); ?></span>
             </span>
           </div>
           <a href="<?php echo esc_url(add_query_arg(['ticker' => $s['ticker'], 'from' => $from_url], $sa_page)); ?>"

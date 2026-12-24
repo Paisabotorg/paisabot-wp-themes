@@ -16,7 +16,7 @@ $mid_cat = $mid ? (get_the_category($mid->ID)[0] ?? null) : null;
     <span class="left">
       <span class="pip">●</span>
       The Front Page
-      <em>— <?php echo wp_date('l, d F Y'); ?></em>
+      <em>— <span data-pb-date="long"><?php echo wp_date('l, d F Y'); ?></span></em>
     </span>
     <?php /* The time of the newest story, in IST: not the time the page was
              rendered (which, cached, could be hours old) and no "LIVE". */

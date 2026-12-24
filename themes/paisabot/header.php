@@ -22,7 +22,7 @@
     <div class="topbar-left">
       <span class="topbar-date">
         <?php echo aiv_icon('calendar'); ?>
-        <?php echo wp_date('l, d M Y'); ?>
+        <span data-pb-date="short"><?php echo wp_date('l, d M Y'); ?></span>
       </span>
       <span class="topbar-edition">
         <?php $pb_ed = pb_editions()[pb_current_edition()]; echo esc_html($pb_ed['english']); ?> Edition
@@ -47,16 +47,16 @@
 <div class="market-strip" aria-label="Market data" role="region">
   <div class="market-label">
     <?php echo aiv_icon('i-trend-up'); ?> Markets
-    <?php if (!empty($pb_strip[0]['asof'])): ?><span class="strip-asof"><?php echo esc_html($pb_strip[0]['asof']); ?></span><?php endif; ?>
+    <?php if (!empty($pb_strip[0]['asof'])): ?><span data-pb-row="<?php echo esc_attr($pb_strip[0]['s'] ?? ''); ?>"><span class="strip-asof" data-pb="asof"><?php echo esc_html($pb_strip[0]['asof']); ?></span></span><?php endif; ?>
   </div>
   <div class="ticker-track">
     <div class="ticker-inner">
       <?php foreach (array_merge($pb_strip, $pb_strip) as $m): ?>
-      <div class="ticker-item">
+      <div class="ticker-item" data-pb-row="<?php echo esc_attr($m['s'] ?? ''); ?>">
         <span class="t-name"<?php if (!empty($m['asof'])) echo ' title="' . esc_attr($m['asof']) . '"'; ?>><?php echo esc_html($m['n']); ?></span>
-        <span class="<?php echo $m['up'] ? 't-up' : 't-dn'; ?>">
+        <span class="<?php echo $m['up'] ? 't-up' : 't-dn'; ?>" data-pb-dir="t-up t-dn">
           <?php echo aiv_icon($m['up'] ? 'i-trend-up' : 'i-trend-dn'); ?>
-          <?php echo esc_html($m['c']); ?>
+          <span data-pb="chg"><?php echo esc_html($m['c']); ?></span>
         </span>
       </div>
       <?php endforeach; ?>

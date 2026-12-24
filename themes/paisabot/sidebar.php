@@ -59,12 +59,12 @@
     <div class="widget-body">
       <table class="mkt-table">
         <?php foreach (aiv_market_items() as $m): ?>
-        <tr>
+        <tr data-pb-row="<?php echo esc_attr($m['s'] ?? ''); ?>">
           <td class="mkt-name"><?php echo esc_html($m['n']); ?></td>
-          <td class="mkt-price"><?php echo esc_html($m['p']); ?></td>
-          <td class="<?php echo $m['up'] ? 't-up' : 't-dn'; ?>">
+          <td class="mkt-price" data-pb="value"><?php echo esc_html($m['p']); ?></td>
+          <td class="<?php echo $m['up'] ? 't-up' : 't-dn'; ?>" data-pb-dir="t-up t-dn">
             <?php echo aiv_icon($m['up'] ? 'i-trend-up' : 'i-trend-dn'); ?>
-            <?php echo esc_html($m['c']); ?>
+            <span data-pb="chg"><?php echo esc_html($m['c']); ?></span>
           </td>
         </tr>
         <?php endforeach; ?>
