@@ -180,6 +180,8 @@ function aivartha_enqueue() {
     // gated on a Google Fonts round-trip (the LCP/FCP bottleneck).
     wp_enqueue_style('paisabot-style', get_stylesheet_uri(), [], $ver_css);
     wp_enqueue_script('paisabot-js', get_template_directory_uri() . '/assets/js/main.js', [], $ver_js, true);
+    wp_enqueue_script('paisabot-live', get_template_directory_uri() . '/assets/js/live-data.js', [],
+        filemtime(get_template_directory() . '/assets/js/live-data.js'), ['in_footer' => true, 'strategy' => 'defer']);
     if (is_singular()) wp_enqueue_script('comment-reply');
 }
 add_action('wp_enqueue_scripts', 'aivartha_enqueue');
@@ -412,7 +414,7 @@ function aiv_market_items(): array {
 /** Dateline: edition line + live NIFTY/SENSEX/USD-INR (empty strings hide them) */
 function aiv_dateline_data(): array {
     return apply_filters('aiv_dateline', [
-        'vol'      => 'Vol. IV · No. ' . wp_date('z'),
+        'vol'      => 'Vol. IV · No. ',
         'edition'  => __('National Edition', 'aivartha'),
         'weather'  => '',
         'sensex'   => '',

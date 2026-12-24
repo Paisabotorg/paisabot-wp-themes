@@ -130,6 +130,7 @@ add_filter('aiv_pulse_indices', function ($fallback) {
     foreach ($d['items'] as $i) {
         if (($i['grp'] ?? '') === 'sector') continue;   // sectors → heatmap, not tiles
         $out[] = [
+            's'     => $i['symbol'],
             'name'  => $i['name'],
             'value' => $i['value'],
             'chg'   => $i['pct_change'],
@@ -147,7 +148,7 @@ add_filter('aiv_market_items', function ($fallback) {
     $out = [];
     foreach ($d['items'] as $i) {
         if (($i['grp'] ?? '') === 'sector') continue;   // macro indices only
-        $out[] = ['n' => $i['name'], 'p' => $i['value'],
+        $out[] = ['s' => $i['symbol'], 'n' => $i['name'], 'p' => $i['value'],
                   'c' => $i['pct_change'], 'up' => (bool) $i['is_up'], 'asof' => pb_mm_asof($i)];
     }
     return $out ?: $fallback;
@@ -161,6 +162,7 @@ add_filter('aiv_heatmap', function ($fallback) {
     if (!$sectors) return $fallback;
     return array_map(function ($i, $n) {
         $cell = [
+            's'    => $i['symbol'],
             'name' => $i['name'],
             'pct'  => $i['pct_change'],
             'up'   => (bool) $i['is_up'],
@@ -211,7 +213,7 @@ add_filter('aiv_index_stories', function ($fallback) {
     foreach ($map as $sym => [$label, $cat, $slugs]) {
         if (empty($ix[$sym])) continue;
         $i = $ix[$sym];
-        $cell = ['symbol' => $label, 'value' => $i['value'], 'chg' => $i['pct_change'],
+        $cell = ['s' => $sym, 'symbol' => $label, 'value' => $i['value'], 'chg' => $i['pct_change'],
                  'up' => (bool) $i['is_up'], 'cat' => $cat, 'title' => '', 'url' => home_url('/markets'),
                  'asof' => pb_mm_asof($i)];
         foreach ($slugs as $slug) {
