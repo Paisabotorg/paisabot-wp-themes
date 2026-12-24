@@ -214,8 +214,8 @@
 
 <!-- ▸ BREAKING TICKER -->
 <?php $bp = aiv_breaking(); if ($bp): ?>
-<div class="breaking-bar" aria-label="Breaking news" role="region">
-  <div class="breaking-pill"><?php echo aiv_icon('bolt'); ?> Breaking</div>
+<div class="breaking-bar" aria-label="Latest news" role="region">
+  <div class="breaking-pill"><?php echo aiv_icon('bolt'); ?> Latest</div>
   <div class="breaking-scroll">
     <div class="breaking-inner">
       <?php foreach (array_merge($bp, $bp) as $b): ?>
