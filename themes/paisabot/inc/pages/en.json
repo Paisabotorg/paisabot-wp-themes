@@ -107,7 +107,9 @@
      "For each signed-in device: the browser type, the IP address, and the time you last used it. This keeps your account safe.",
      "If you subscribe to our newsletter: your email address and the newsletter you chose.",
      "In your browser only: a count of the free articles you have read today. This count is not sent to us.",
-     "Our web servers keep standard logs: IP address, browser type and the pages requested."
+     "Only if you agree: Google Analytics cookies (_ga). Google Analytics records the pages you open, how you reached the site, your browser and device type, and your approximate location. You can change your choice on this page.",
+     "Our web servers keep standard logs: IP address, browser type and the pages requested.",
+     "Cloudflare, which delivers our pages, counts page views and loading times. It does this without cookies."
     ]
    },
    {
@@ -119,8 +121,12 @@
      "To show the site in your language.",
      "To send you the newsletter you asked for.",
      "To count free articles.",
-     "To protect the site from abuse and to fix errors."
+     "To protect the site from abuse and to fix errors.",
+     "To see which pages are read, with Google Analytics, only if you agree."
     ]
+   },
+   {
+    "analytics_choice": true
    },
    {
     "p": "We use your data only with your consent, or where the law allows it. We do not sell your personal data. We do not share it with advertisers."
@@ -206,7 +212,8 @@
   "updated": "Last updated",
   "subscribed": "Thank you. Your email is on The Brief list.",
   "subscribe_error": "Please enter a valid email address.",
-  "consent": "I agree to receive The Brief by email. I have read the Privacy Policy."
+  "consent": "I agree to receive The Brief by email. I have read the Privacy Policy.",
+  "analytics": "May we use Google Analytics cookies to see which pages are read? They are set only if you agree."
  },
  "corrections": {
   "title": "Corrections",

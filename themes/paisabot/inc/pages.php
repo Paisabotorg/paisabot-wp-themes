@@ -12,7 +12,7 @@
  */
 defined('ABSPATH') || exit;
 
-const PB_PAGES_UPDATED = '2026-12-15';
+const PB_PAGES_UPDATED = '2026-12-24';
 
 /* Path → page key. Aliases point at the same text. */
 function pb_builtin_routes(): array {

@@ -50,6 +50,9 @@ get_header();
               <p><strong><?php echo esc_html(pb_editions()[$c['lang']]['english']); ?> edition.</strong> <?php echo esc_html($c['what']); ?>
                 <a href="<?php echo esc_url($c['url']); ?>">Read the story</a></p>
             <?php endforeach; ?></div><?php
+          elseif (isset($b['analytics_choice'])): if (pb_analytics_id()): ?>
+            <p><button type="button" class="pb-btn-primary" data-pb-analytics="ask">Change analytics choice</button></p>
+          <?php endif;
           elseif (isset($b['signin'])): ?>
             <p><a class="pb-btn-primary" href="<?php echo esc_url($signin_url); ?>">Sign in</a></p>
           <?php elseif (isset($b['form'])):

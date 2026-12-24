@@ -82,6 +82,7 @@
 
 <button class="back-top" id="back-top" aria-label="Back to top"><?php echo aiv_icon('i-arrow-up'); ?></button>
 
+<?php get_template_part('template-parts/analytics-consent'); ?>
 <?php wp_footer(); ?>
 </body>
 </html>
