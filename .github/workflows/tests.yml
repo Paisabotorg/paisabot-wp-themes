@@ -16,5 +16,7 @@ jobs:
           node-version: 20
       - name: Theme scripts
         run: node --test tests/*.test.js
+      - name: Theme functions
+        run: for t in tests/php/*.test.php; do php "$t" || exit 1; done
       - name: PHP syntax
         run: find themes mu-plugins -name '*.php' -print0 | xargs -0 -n1 php -l | grep -v '^No syntax errors' || true; find themes mu-plugins -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
