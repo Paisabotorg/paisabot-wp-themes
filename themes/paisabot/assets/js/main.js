@@ -204,8 +204,6 @@
 
         if (expires) el('pd-expires').textContent = 'Until ' + expires;
 
-        if (tier !== 'pro') el('pd-upgrade').hidden = false;
-
         /* Update header avatar initials */
         var avatarSpan = document.getElementById('profile-avatar');
         if (avatarSpan && initials) {
