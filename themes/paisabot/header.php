@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#0F1E33">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <?php wp_head(); ?>
+  <meta name="pb-built" content="<?php echo time(); /* the monitor reads how old a cached page is */ ?>">
+<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>

@@ -23,24 +23,43 @@ defined('ABSPATH') || exit;
 defined('PB_MM_API') || define('PB_MM_API', 'https://api.paisabot.com');   // overridable for local tests
 const PB_MM_TTL   = 30;     // transient seconds (the API labels freshness itself)
 
-/** GET a JSON path from the API, cached in a transient. Returns array|null. */
-function pb_mm_get(string $path): ?array {
-    $key  = 'pb_mm_' . md5($path);
-    $hit  = get_transient($key);
-    if ($hit !== false) return $hit ?: null;
+const PB_MM_KEEP  = 600;    // an older copy may stand in this long while a new one is fetched
 
-    $res = wp_remote_get(PB_MM_API . $path, [
-        'timeout' => 3,
-        'headers' => ['Accept' => 'application/json'],
-    ]);
-    if (is_wp_error($res) || wp_remote_retrieve_response_code($res) !== 200) {
-        set_transient($key, [], 20);   // brief negative cache; keep fallback fast
-        return null;
-    }
-    $data = json_decode(wp_remote_retrieve_body($res), true);
-    if (!is_array($data)) { set_transient($key, [], 20); return null; }
-    set_transient($key, $data, PB_MM_TTL);
-    return $data;
+/**
+ * GET a JSON path from the API, cached. Returns array|null.
+ *
+ * A reader never waits for a refresh (QA round 3, Q20): a copy older than PB_MM_TTL is used as it is and a
+ * new one is fetched after the page has been sent. live-data.js puts today's figures on the page anyway.
+ */
+function pb_mm_get(string $path): ?array {
+    $hit = get_transient('pb_mm2_' . md5($path));
+    if (!is_array($hit) || !isset($hit['at'])) return pb_mm_fetch($path);      // nothing yet: ask now
+    if (time() - $hit['at'] > ($hit['data'] ? PB_MM_TTL : 20)) pb_mm_refresh_later($path);
+    return $hit['data'] ?: null;
+}
+
+function pb_mm_fetch(string $path): ?array {
+    $res  = wp_remote_get(PB_MM_API . $path, ['timeout' => 3, 'headers' => ['Accept' => 'application/json']]);
+    $ok   = !is_wp_error($res) && wp_remote_retrieve_response_code($res) === 200;
+    $data = $ok ? json_decode(wp_remote_retrieve_body($res), true) : null;
+    $data = is_array($data) ? $data : [];
+    set_transient('pb_mm2_' . md5($path), ['at' => time(), 'data' => $data], PB_MM_KEEP);   // a failure is kept too: no retry on every page
+    return $data ?: null;
+}
+
+function pb_mm_refresh_later(string $path): void {
+    static $paths = [];
+    if (!$paths) add_action('shutdown', function () use (&$paths) {
+        $todo = array_filter(array_keys($paths), function ($p) {          // one page refreshes it, not all at once
+            $lock = 'pb_mm_l_' . md5($p);
+            return get_transient($lock) ? false : set_transient($lock, 1, 15);
+        });
+        if (!$todo) return;
+        if (function_exists('litespeed_finish_request')) litespeed_finish_request();
+        elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+        array_map('pb_mm_fetch', $todo);
+    }, 1000);
+    $paths[$path] = true;
 }
 
 /** Format a numeric close for display, currency from the stock's region. */
