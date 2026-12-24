@@ -35,6 +35,21 @@ get_header();
           elseif (isset($b['p'])):  ?><p><?php echo esc_html($b['p']); ?></p><?php
           elseif (isset($b['li'])): ?><ul><?php foreach ($b['li'] as $li): ?><li><?php echo esc_html($li); ?></li><?php endforeach; ?></ul><?php
           elseif (isset($b['email'])): ?><p><a href="mailto:<?php echo esc_attr($b['email']); ?>"><?php echo esc_html($b['email']); ?></a></p><?php
+          elseif (isset($b['company']) || isset($b['grievance'])):
+            $co   = pb_company();
+            $rows = isset($b['company']) ? ['company' => 'Company', 'address' => 'Address', 'editor' => 'Responsible editor'] : [];
+            $rows += ['grievance_officer' => 'Grievance officer', 'grievance_email' => 'Grievance email'];
+            $rows = array_intersect_key($rows, $co);
+            if ($rows): ?><dl class="pb-company"><?php foreach ($rows as $k => $label): ?>
+              <dt><?php echo esc_html($label); ?></dt>
+              <dd><?php if ($k === 'grievance_email'): ?><a href="mailto:<?php echo esc_attr($co[$k]); ?>"><?php echo esc_html($co[$k]); ?></a><?php else: echo nl2br(esc_html($co[$k])); endif; ?></dd>
+            <?php endforeach; ?></dl><?php endif;
+          elseif (isset($b['corrections'])): $day = ''; ?>
+            <div class="pb-corrections" lang="en"><?php foreach (pb_corrections() as $c):
+              if ($c['date'] !== $day): $day = $c['date']; ?><h2><time datetime="<?php echo esc_attr($day); ?>"><?php echo esc_html(date('j F Y', strtotime($day))); ?></time></h2><?php endif; ?>
+              <p><strong><?php echo esc_html(pb_editions()[$c['lang']]['english']); ?> edition.</strong> <?php echo esc_html($c['what']); ?>
+                <a href="<?php echo esc_url($c['url']); ?>">Read the story</a></p>
+            <?php endforeach; ?></div><?php
           elseif (isset($b['signin'])): ?>
             <p><a class="pb-btn-primary" href="<?php echo esc_url($signin_url); ?>">Sign in</a></p>
           <?php elseif (isset($b['form'])):

@@ -20,6 +20,7 @@ function pb_builtin_routes(): array {
         'about'            => 'about',
         'about-us'         => 'about',
         'editorial-policy' => 'editorial-policy',
+        'corrections'      => 'corrections',
         'contact'          => 'contact',
         'contact-us'       => 'contact',
         'disclaimer'       => 'disclaimer',
@@ -53,6 +54,19 @@ function pb_page_text(string $key): array {
         if (!empty($cache[$l][$key])) return $cache[$l][$key];
     }
     return [];
+}
+
+/** Company name, address, editor and grievance officer (inc/company.json). An empty field is not shown. */
+function pb_company(): array {
+    $d = json_decode((string) @file_get_contents(get_template_directory() . '/inc/company.json'), true);
+    return array_filter(array_map(fn($v) => trim((string) $v), is_array($d) ? $d : []));
+}
+
+/** Corrected stories, newest first (inc/corrections.json: date, lang, url, what). */
+function pb_corrections(): array {
+    $d = json_decode((string) @file_get_contents(get_template_directory() . '/inc/corrections.json'), true) ?: [];
+    usort($d, fn($a, $b) => strcmp($b['date'], $a['date']));
+    return $d;
 }
 
 /* Never send a reader to a "closest match" story for a URL that does not exist. */
