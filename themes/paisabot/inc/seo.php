@@ -70,6 +70,17 @@ function pb_seo_current_lang(): string {
     return pb_current_edition();      // from the host: every edition's WordPress locale is en_US
 }
 
+/** "PaisaBot Hindi": the site name in every title. It comes from the edition, not from Settings, where
+    three editions are called just "PaisaBot" (QA round 3, Q17). */
+function pb_seo_site_name(): string {
+    return 'PaisaBot ' . pb_editions()[pb_current_edition()]['english'];
+}
+
+/** One sentence on what this site is, in the edition's language: the opening of its About page. */
+function pb_seo_about(): string {
+    return mb_substr((string) (pb_page_text('about')['blocks'][0]['p'] ?? ''), 0, 300);
+}
+
 /* ── Description / canonical / URL helpers ─────────────────────────── */
 function pb_seo_description(): string {
     if (is_singular()) {
@@ -81,13 +92,11 @@ function pb_seo_description(): string {
     if (is_category() || is_tag() || is_tax()) {
         $desc = term_description();
         if ($desc) return mb_substr(trim(wp_strip_all_tags($desc)), 0, 158);
+        if (pb_current_edition() !== 'en') return pb_seo_about();
         return sprintf('%s — latest %s news, analysis and market coverage from PaisaBot.',
             single_term_title('', false), strtolower(single_term_title('', false)));
     }
-    $tagline = get_bloginfo('description');
-    return $tagline && $tagline !== 'Just another WordPress site'
-        ? $tagline . ' — trusted economic and financial news, markets and analysis in your language.'
-        : 'Trusted economic and financial news, live markets, and stock analysis from PaisaBot.';
+    return pb_seo_about();
 }
 
 function pb_seo_current_url(): string {
@@ -147,7 +156,7 @@ function pb_seo_head(): void {
         'ta' => 'ta_IN', 'mr' => 'mr_IN', 'gu' => 'gu_IN', 'kn' => 'kn_IN',
         'bn' => 'bn_IN', 'or' => 'or_IN',
     ];
-    echo '<meta property="og:site_name" content="' . esc_attr(get_bloginfo('name')) . '">' . "\n";
+    echo '<meta property="og:site_name" content="' . esc_attr(pb_seo_site_name()) . '">' . "\n";
     echo '<meta property="og:locale" content="' . esc_attr($og_locales[$lang] ?? 'en_IN') . '">' . "\n";
     echo '<meta property="og:type" content="' . (is_singular('post') ? 'article' : 'website') . '">' . "\n";
     echo '<meta property="og:title" content="' . $title . '">' . "\n";
@@ -187,7 +196,7 @@ function pb_seo_head(): void {
                 ],
                 [
                     '@type'     => 'WebSite',
-                    'name'      => get_bloginfo('name'),
+                    'name'      => pb_seo_site_name(),
                     'url'       => home_url('/'),
                     'inLanguage'=> $lang . '-IN',
                     'publisher' => ['@id' => 'https://www.paisabot.com/#org'],
@@ -225,14 +234,12 @@ add_filter('robots_txt', function ($output) {
     return $output;
 }, 20);
 
-/* ── Title: make sure the brand, not the edition name, suffixes titles ── */
+/* ── Title: every page names the edition ───────────────────────────── */
 add_filter('document_title_parts', function ($parts) {
     if (pb_seo_plugin_active()) return $parts;
-    $site = get_bloginfo('name');
-    // Historic misconfiguration: sites titled "English"/"Hindi"… read badly
-    // in tabs and SERPs. Brand every title with PaisaBot instead.
-    if (in_array($site, ['English', 'Hindi', 'Malayalam', 'Telugu'], true)) {
-        $parts['site'] = 'PaisaBot';
+    if (is_front_page() || is_home()) {
+        return ['title' => pb_seo_site_name(), 'tagline' => 'Business, Market and Economy News'] + array_intersect_key($parts, ['page' => 1]);
     }
+    $parts['site'] = pb_seo_site_name();
     return $parts;
 });

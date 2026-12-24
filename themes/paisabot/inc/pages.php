@@ -89,7 +89,7 @@ add_action('template_redirect', function () {
     $GLOBALS['pb_builtin_key'] = $key;
     add_filter('pre_get_document_title', function () use ($key) {
         $t = pb_page_text($key)['title'] ?? '';
-        return $t ? $t . ' – PaisaBot' : 'PaisaBot';
+        return $t ? $t . ' – ' . pb_seo_site_name() : pb_seo_site_name();
     });
     if ($key === 'account') {
         add_action('wp_head', fn() => print('<meta name="robots" content="noindex,follow">' . "\n"), 1);
