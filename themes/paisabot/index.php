@@ -23,16 +23,9 @@ if (is_home() && !is_paged() && !$pb_news):
     get_template_part('template-parts/ads/native');
     get_template_part('template-parts/index-stories');
 
-    // Wide house ad — above Voices
-    get_template_part('template-parts/ads/sponsor-leaderboard', null, [
-      'slot'     => 'ad-leaderboard-voices-top',
-      'sponsor'  => 'PaisaBot Daily Brief',
-      'headline' => "The day's markets — read in three minutes, every morning.",
-      'body'     => 'Sent at 7am IST. Written by the same desk that publishes paisabot.com.',
-      'cta'      => 'Subscribe free',
-      'cta_url'  => home_url('/subscribe'),
-      'kind'     => 'house',
-    ]);
+    // Wide sponsor ad — above Voices
+    // Renders only when an ad is placed in the "ad-leaderboard-voices-top" widget area.
+    get_template_part('template-parts/ads/sponsor-leaderboard', null, ['slot' => 'ad-leaderboard-voices-top', 'kind' => 'sponsor']);
 
     get_template_part('template-parts/voices-band');
 

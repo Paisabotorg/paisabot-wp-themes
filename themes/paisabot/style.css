@@ -4157,7 +4157,6 @@ body.category-markets .site-body {
 /* Built-in pages + newsletter form (inc/pages.php) */
 .pb-hp { position:absolute !important; left:-9999px !important; width:1px; height:1px; overflow:hidden; }
 .pb-consent { display:flex; gap:8px; align-items:flex-start; font-size:13px; line-height:1.45; margin:10px 0; }
-.pb-consent input { margin-top:3px; min-width:18px; min-height:18px; }
 .pb-newsletter-form { display:grid; gap:10px; max-width:460px; }
 .pb-newsletter-form fieldset { border:0; padding:0; margin:0; display:flex; gap:8px; flex-wrap:wrap; }
 .pb-form-ok { padding:10px 14px; border-left:3px solid #1a7f37; background:#eef8f0; }

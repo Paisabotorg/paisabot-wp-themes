@@ -140,7 +140,7 @@
             <div class="pd-user" id="pd-user" hidden>
               <div class="pd-head">
                 <div class="pd-avatar-wrap">
-                  <img class="pd-avatar-img" id="pd-avatar-img" src="" alt="" width="40" height="40" hidden>
+                  <img class="pd-avatar-img" id="pd-avatar-img" alt="" width="40" height="40" hidden>
                   <span class="pd-avatar-initials" id="pd-avatar-initials"></span>
                 </div>
                 <div class="pd-identity">
@@ -156,9 +156,6 @@
               <nav class="pd-links">
                 <a href="<?php echo esc_url(home_url('/account')); ?>" class="pd-link">
                   <?php echo aiv_icon('user'); ?> My Account
-                </a>
-                <a href="<?php echo esc_url(home_url('/subscribe')); ?>" class="pd-link pd-link-upgrade" id="pd-upgrade" hidden>
-                  <?php echo aiv_icon('i-star'); ?> Upgrade to Pro
                 </a>
                 <a href="<?php echo esc_url(home_url('/account/settings')); ?>" class="pd-link">
                   <?php echo aiv_icon('i-arrow-r'); ?> Settings
